@@ -1,0 +1,30 @@
+time      station              signal  tx bitrate            rx bitrate                  retries  failed
+15:15:29  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                -       -
+15:15:30  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:31  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:32  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:33  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:34  76:8f:b2:49:f2:fa   -44 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:35  76:8f:b2:49:f2:fa   -44 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:36  76:8f:b2:49:f2:fa   -44 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:37  76:8f:b2:49:f2:fa   -44 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:38  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:39  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:40  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:41  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:42  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:43  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:44  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:45  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:46  76:8f:b2:49:f2:fa   -44 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:47  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:48  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:49  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:50  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:51  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:52  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:53  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:54  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:55  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:56  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
+15:15:57  76:8f:b2:49:f2:fa   -43 dBm  65.0 MBit/s MCS 7    65.0 MBit/s MCS 7                0       0
