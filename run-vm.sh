@@ -13,8 +13,15 @@ set -eu
 
 cd "$(dirname "$0")"
 
-USB_VENDOR=${USB_VENDOR:-0x7392}
-USB_PRODUCT=${USB_PRODUCT:-0x7822}
+LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
+
+# Set USB_VENDOR and USB_PRODUCT to skip the detection.
+if [ -z "${USB_VENDOR:-}" ] || [ -z "${USB_PRODUCT:-}" ]; then
+    ids=$(./detect-adapter.py \
+        "$LINUX_SRC/drivers/net/wireless/realtek/rtl8xxxu/core.c")
+    USB_VENDOR=${ids% *}
+    USB_PRODUCT=${ids#* }
+fi
 
 rm -f out/console.log out/qemu.log out/qemu.pid
 cat out/initramfs.cpio.gz out/rtl8xxxu.cpio.gz > out/initrd.cpio.gz

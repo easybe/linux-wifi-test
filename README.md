@@ -1,12 +1,14 @@
 # rtl8xxxu test setup
 
-Tests the rtl8xxxu wifi driver with a USB adapter (0x7392:0x7822, RTL8192CU).
+Tests the rtl8xxxu wifi driver with a USB wifi adapter.
 The kernel runs in QEMU on an Apple Silicon Mac. The VM runs an AP with
 hostapd, a DHCP server with dnsmasq and an iperf3 server. The Mac joins the
 AP with its own wifi interface and runs iperf3 in both directions.
 
-The adapter is only supported with `CONFIG_RTL8XXXU_UNTESTED`. The rtlwifi
-driver for the same chip is disabled, so it cannot claim the adapter.
+`run-vm.sh` picks the connected USB adapter that rtl8xxxu supports, based on
+the driver's device table. Set `USB_VENDOR` and `USB_PRODUCT` to pick an
+adapter by hand. Untested devices are enabled with `CONFIG_RTL8XXXU_UNTESTED`.
+The rtlwifi driver for RTL8192CU is disabled, so it cannot claim the adapter.
 
 ## Requirements
 
