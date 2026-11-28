@@ -5,7 +5,8 @@
 # archive, see driver.sh.
 #
 # With HT=0, the AP runs without 802.11n, so clients connect as 802.11g
-# stations.
+# stations. TXOP sets the TXOP limit of the AP's best effort queue in
+# milliseconds, e.g. TXOP=3.0.
 #
 # Without options, the console is on the terminal and also logged to
 # out/console.log. Press Ctrl-A X to quit.
@@ -31,6 +32,7 @@ if [ -z "${USB_VENDOR:-}" ] || [ -z "${USB_PRODUCT:-}" ]; then
 fi
 
 HT=${HT:-1}
+TXOP=${TXOP:-}
 
 rm -f out/console.log out/qemu.log out/qemu.pid out/stations.log
 cat out/initramfs.cpio.gz "$DRIVER_ARCHIVE" > out/initrd.cpio.gz
@@ -40,7 +42,7 @@ qemu() {
         -M virt -accel hvf -cpu host -smp 2 -m 1G \
         -kernel out/Image \
         -initrd out/initrd.cpio.gz \
-        -append "console=ttyAMA0 rdinit=/init wifitest.ht=$HT" \
+        -append "console=ttyAMA0 rdinit=/init wifitest.ht=$HT${TXOP:+ wifitest.txop=$TXOP}" \
         -nic none \
         -device qemu-xhci,id=xhci \
         -device usb-host,bus=xhci.0,vendorid="$USB_VENDOR",productid="$USB_PRODUCT" \

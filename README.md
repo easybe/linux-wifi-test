@@ -61,7 +61,10 @@ To test the driver of another commit, build it and pass the commit with
     COMMIT=7cd8495c0f16 ./run-test.sh
 
 Set `HT=0` to run the AP without 802.11n. Clients then connect as 802.11g
-stations. These variables also work with `run-vm.sh`.
+stations. Set `TXOP` to the TXOP limit of the AP's best effort queue in
+milliseconds, e.g. `TXOP=3.0`. The default is 0, so the adapter sends one
+frame or A-MPDU per channel access. These variables also work with
+`run-vm.sh`.
 
 Boot the VM with the console on the terminal:
 

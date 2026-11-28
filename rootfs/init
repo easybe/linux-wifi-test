@@ -44,6 +44,15 @@ if grep -q 'wifitest\.ht=0' /proc/cmdline; then
 fi
 grep ieee80211n /tmp/hostapd.conf
 
+# run-vm.sh passes wifitest.txop=MS to set the TXOP limit of the AP's own
+# best effort queue in milliseconds. The default is 0, i.e. one frame or
+# A-MPDU per channel access.
+txop=$(sed -n 's/.*wifitest\.txop=\([0-9.]*\).*/\1/p' /proc/cmdline)
+if [ -n "$txop" ]; then
+    echo "tx_queue_data2_burst=$txop" >> /tmp/hostapd.conf
+    grep tx_queue_data2_burst /tmp/hostapd.conf
+fi
+
 hostapd /tmp/hostapd.conf > /tmp/hostapd.log 2>&1 &
 tail -f /tmp/hostapd.log &
 
