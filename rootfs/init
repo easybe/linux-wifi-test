@@ -20,6 +20,9 @@ fail() {
 
 ip link set lo up
 
+# The module comes from a separate archive. See build-driver.sh.
+insmod /lib/modules/rtl8xxxu.ko || fail "cannot load rtl8xxxu"
+
 echo "Waiting for wlan0"
 i=0
 until [ -e /sys/class/net/wlan0 ]; do

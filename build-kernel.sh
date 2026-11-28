@@ -1,5 +1,6 @@
 #!/bin/sh
 # Builds the arm64 kernel in the build container and copies it to out/Image.
+# Also builds the rtl8xxxu module with build-driver.sh.
 # Run setup.sh first.
 
 set -eu
@@ -34,3 +35,5 @@ ccache -s
 SCRIPT
 
 echo "Kernel: out/Image"
+
+./build-driver.sh

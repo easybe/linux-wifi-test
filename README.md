@@ -29,7 +29,11 @@ Build the kernel and the initramfs:
     ./build-kernel.sh
     ./build-rootfs.sh
 
-The kernel config is the arm64 defconfig plus `kernel.config`.
+The kernel config is the arm64 defconfig plus `kernel.config`. The driver
+is a module in a separate archive. After a driver change, rebuild only the
+module:
+
+    ./build-driver.sh
 
 Run the test:
 

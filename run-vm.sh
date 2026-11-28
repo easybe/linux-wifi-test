@@ -1,6 +1,7 @@
 #!/bin/sh
-# Boots out/Image with out/initramfs.cpio.gz in QEMU and passes the wifi
-# adapter through to the VM.
+# Boots out/Image in QEMU and passes the wifi adapter through to the VM.
+# The initrd is out/initramfs.cpio.gz with out/rtl8xxxu.cpio.gz appended.
+# The kernel unpacks both archives.
 #
 # Without options, the console is on the terminal and also logged to
 # out/console.log. Press Ctrl-A X to quit.
@@ -16,12 +17,13 @@ USB_VENDOR=${USB_VENDOR:-0x7392}
 USB_PRODUCT=${USB_PRODUCT:-0x7822}
 
 rm -f out/console.log out/qemu.log out/qemu.pid
+cat out/initramfs.cpio.gz out/rtl8xxxu.cpio.gz > out/initrd.cpio.gz
 
 qemu() {
     qemu-system-aarch64 \
         -M virt -accel hvf -cpu host -smp 2 -m 1G \
         -kernel out/Image \
-        -initrd out/initramfs.cpio.gz \
+        -initrd out/initrd.cpio.gz \
         -append "console=ttyAMA0 rdinit=/init" \
         -nic none \
         -device qemu-xhci,id=xhci \
