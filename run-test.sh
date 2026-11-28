@@ -8,7 +8,6 @@ cd "$(dirname "$0")"
 
 WIFI_IF=${WIFI_IF:-en0}
 SSID=rtl8xxxu-test
-PASSPHRASE=rtl8xxxu-test
 SERVER=192.168.50.1
 DURATION=${DURATION:-30}
 
@@ -50,7 +49,7 @@ until ipconfig getifaddr "$WIFI_IF" | grep -q '^192\.168\.50\.'; do
         echo "No address from $SSID on $WIFI_IF"
         exit 1
     fi
-    networksetup -setairportnetwork "$WIFI_IF" "$SSID" "$PASSPHRASE" || true
+    networksetup -setairportnetwork "$WIFI_IF" "$SSID" || true
     sleep 3
 done
 echo "$WIFI_IF address: $(ipconfig getifaddr "$WIFI_IF")"

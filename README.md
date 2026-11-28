@@ -46,7 +46,7 @@ Press Ctrl-A X to quit QEMU.
 
 ## Test network
 
-- SSID and passphrase: `rtl8xxxu-test`
-- Channel 6, 802.11n, WPA2-PSK
+- SSID: `rtl8xxxu-test`
+- Channel 6, 802.11n, no security
 - VM address: 192.168.50.1
 - DHCP range: 192.168.50.100 to 192.168.50.150
