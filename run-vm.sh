@@ -1,7 +1,11 @@
 #!/bin/sh
 # Boots out/Image in QEMU and passes the wifi adapter through to the VM.
-# The initrd is out/initramfs.cpio.gz with out/rtl8xxxu.cpio.gz appended.
-# The kernel unpacks both archives.
+# The initrd is out/initramfs.cpio.gz with the driver archive appended.
+# The kernel unpacks both archives. The driver archive is
+# out/rtl8xxxu.cpio.gz, or the one given with DRIVER.
+#
+# With HT=0, the AP runs without 802.11n, so clients connect as 802.11g
+# stations.
 #
 # Without options, the console is on the terminal and also logged to
 # out/console.log. Press Ctrl-A X to quit.
@@ -26,15 +30,18 @@ if [ -z "${USB_VENDOR:-}" ] || [ -z "${USB_PRODUCT:-}" ]; then
     USB_PRODUCT=${ids#* }
 fi
 
+DRIVER=${DRIVER:-out/rtl8xxxu.cpio.gz}
+HT=${HT:-1}
+
 rm -f out/console.log out/qemu.log out/qemu.pid out/stations.log
-cat out/initramfs.cpio.gz out/rtl8xxxu.cpio.gz > out/initrd.cpio.gz
+cat out/initramfs.cpio.gz "$DRIVER" > out/initrd.cpio.gz
 
 qemu() {
     qemu-system-aarch64 \
         -M virt -accel hvf -cpu host -smp 2 -m 1G \
         -kernel out/Image \
         -initrd out/initrd.cpio.gz \
-        -append "console=ttyAMA0 rdinit=/init" \
+        -append "console=ttyAMA0 rdinit=/init wifitest.ht=$HT" \
         -nic none \
         -device qemu-xhci,id=xhci \
         -device usb-host,bus=xhci.0,vendorid="$USB_VENDOR",productid="$USB_PRODUCT" \

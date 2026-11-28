@@ -35,7 +35,14 @@ iw dev wlan0 info
 ip link set wlan0 up
 ip addr add 192.168.50.1/24 dev wlan0
 
-hostapd /etc/hostapd/hostapd.conf > /tmp/hostapd.log 2>&1 &
+# run-vm.sh passes wifitest.ht=0 to disable 802.11n.
+cp /etc/hostapd/hostapd.conf /tmp/hostapd.conf
+if grep -q 'wifitest\.ht=0' /proc/cmdline; then
+    sed -i 's/^ieee80211n=1$/ieee80211n=0/' /tmp/hostapd.conf
+fi
+grep ieee80211n /tmp/hostapd.conf
+
+hostapd /tmp/hostapd.conf > /tmp/hostapd.log 2>&1 &
 tail -f /tmp/hostapd.log &
 
 i=0

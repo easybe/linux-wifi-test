@@ -46,6 +46,15 @@ The test also prints the station statistics of each transfer and writes them
 to `out/rate-upload.txt` and `out/rate-download.txt`.
 The VM console is in `out/console.log`.
 
+To test the driver of another commit, build it and pass its archive with
+`DRIVER`:
+
+    ./build-driver.sh 7cd8495c0f16
+    DRIVER=out/rtl8xxxu-7cd8495c0f16.cpio.gz ./run-test.sh
+
+Set `HT=0` to run the AP without 802.11n. Clients then connect as 802.11g
+stations. Both variables also work with `run-vm.sh`.
+
 Boot the VM with the console on the terminal:
 
     ./run-vm.sh
