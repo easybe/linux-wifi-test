@@ -11,7 +11,8 @@ mkdir -p out
 docker exec -i rtl8xxxu-build sh -eu <<'SCRIPT'
 # Every make call uses the same CC. A different CC would change the config.
 mk() {
-    make -C /src/linux O=/build CC="ccache gcc" HOSTCC="ccache gcc" "$@"
+    make -C /src/linux O=/build CC="ccache gcc" HOSTCC="ccache gcc" \
+        LOCALVERSION= "$@"
 }
 
 mk defconfig

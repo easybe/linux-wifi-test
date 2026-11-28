@@ -11,7 +11,7 @@ mkdir -p out
 
 docker exec -i rtl8xxxu-build sh -eu <<'SCRIPT'
 dir=drivers/net/wireless/realtek/rtl8xxxu
-make -C /src/linux O=/build CC="ccache gcc" HOSTCC="ccache gcc" \
+make -C /src/linux O=/build CC="ccache gcc" HOSTCC="ccache gcc" LOCALVERSION= \
     -j"$(nproc)" "$dir/rtl8xxxu.ko"
 
 staging=$(mktemp -d)
