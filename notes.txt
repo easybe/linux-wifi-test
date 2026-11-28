@@ -1,3 +1,71 @@
+2026-11-28 -- RTL8188GU and the TXOP limit
+
+1. With rtl8xxxu, the RTL8188GU transmits much faster than the RTL8188CU.
+   With an 802.11n client, it reaches 40.8 Mbit/s with the default TXOP
+   limit of 0. The RTL8188CU reached 23.1 to 28.5 Mbit/s in earlier
+   entries. So the TXOP limit alone does not explain the slow RTL8188CU.
+2. A TXOP limit of 3 ms raises the RTL8188GU's TX throughput with an
+   802.11n client from 40.8 to 45.9 Mbit/s. The ranges of the rounds do
+   not overlap. With an 802.11g client, it rises from 16.3 to 19.8 Mbit/s,
+   but the ranges overlap.
+3. The TXOP limit does not change the receive direction (Mac to VM).
+4. rtl8xxxu writes 0x00006425 to the best effort EDCA register with both
+   chips, i.e. a TXOP limit of 0. With TXOP=3.0 in hostapd, it writes
+   0x005e6425. rtlwifi's rtl8192cu writes 0x005ea42b during traffic, i.e.
+   a TXOP limit of 94 x 32 us (about 3 ms), in rtl92c_dm_check_edca_turbo().
+
+Throughput of the RTL8188GU with rtl8xxxu in Mbit/s, iperf3 receiver side,
+30 s per run. Each round runs all four combinations in a row.
+
+    TXOP   Client  Direction   Round 1  Round 2  Round 3  Mean
+    0      11n     Mac to VM      46.6     42.5     40.2  43.1
+    3 ms   11n     Mac to VM      41.4     42.8     46.5  43.6
+    0      11n     VM to Mac      43.9     37.2     41.2  40.8
+    3 ms   11n     VM to Mac      44.8     45.4     47.5  45.9
+    0      11g     Mac to VM      9.46     14.0     14.1  12.5
+    3 ms   11g     Mac to VM      12.7     10.7     9.79  11.1
+    0      11g     VM to Mac      19.7     13.1     16.0  16.3
+    3 ms   11g     VM to Mac      21.9     18.5     19.1  19.8
+
+The same comparison on the RTL8188CU stopped after one and a half rounds,
+because the adapter hung. These are the complete VM to Mac results with
+an 802.11n client:
+
+    Driver               Round 1  Round 2
+    rtl8192cu               45.8     37.5
+    rtl8xxxu, TXOP 0        27.8        -
+    rtl8xxxu, TXOP 3 ms     32.1        -
+
+A 10 s check before gave 25.8 Mbit/s with a TXOP limit of 0 and
+38.2 Mbit/s with 3 ms.
+
+Setup:
+
+    Adapter  RTL8188GU (RTL8710BU), 0x0bda:0xb711, 1T1R
+    Driver   rtl8xxxu at ba8ac5517654, gen2 code path (8710b.c)
+    Firmware rtlwifi/rtl8710bufw_SMIC.bin, revision 16.0
+
+The rest of the setup is the same as in the gen1 rate ID entry below. The
+raw data is in results/2026-11-28-rtl8188gu/ and, for the RTL8188CU,
+results/2026-11-28-txop/.
+
+Details:
+
+- On 1, the RTL8188GU uses rtl8xxxu's gen2 code path. Rate adaptation runs
+  in the firmware. The A-MPDU limit in REG_MAX_AGGR_NUM is 0x0c14 instead
+  of 0x0a, and ampdu_max_time is 0x5e. Any of these may explain the
+  difference to the RTL8188CU. This test does not tell them apart.
+- On 2 and the RTL8188CU numbers, a TXOP limit of 3 ms seems to help the
+  RTL8188CU more than the RTL8188GU. More rounds are needed to confirm it.
+- With the RTL8188GU, iw reports a constant signal of -28 dBm and 0 retries
+  and 0 failures in all runs, although the chip has TX reports.
+- In CD mode (0x0bda:0x1a2b), the RTL8188GU dropped off the bus about every
+  30 s while macOS tried to read the CD. Ejecting the CD switches it to
+  0x0bda:0xb711. Whether this disturbed the RTL8188CU, which hung at
+  18:28:04 with the same SET_ADDRESS timeout as before, is unknown.
+
+---
+
 2026-11-28 -- rtl8192cu compared with rtl8xxxu
 
 1. With an 802.11n client, rtl8192cu transmits faster than rtl8xxxu, 33.2

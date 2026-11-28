@@ -1,0 +1,1 @@
+time      station              signal  tx bitrate            rx bitrate                  retries  failed
