@@ -18,14 +18,14 @@ DURATION=${DURATION:-30}
 
 stop_vm() {
     if [ -f out/qemu.pid ]; then
-        $SUDO kill "$(cat out/qemu.pid)" 2>/dev/null || true
+        kill "$(cat out/qemu.pid)" 2>/dev/null || true
         rm -f out/qemu.pid
     fi
 }
 
 restore_wifi() {
     echo "Restoring wifi"
-    $SUDO networksetup -removepreferredwirelessnetwork "$WIFI_IF" "$SSID" \
+    networksetup -removepreferredwirelessnetwork "$WIFI_IF" "$SSID" \
         >/dev/null 2>&1 || true
     networksetup -setairportpower "$WIFI_IF" off
     networksetup -setairportpower "$WIFI_IF" on
@@ -37,15 +37,11 @@ cleanup() {
     return 0
 }
 
-# QEMU needs root on macOS to claim the USB device.
-SUDO=${SUDO-sudo}
-[ -n "$SUDO" ] && $SUDO -v
-
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 
 echo "Starting VM"
-$SUDO ./run-vm.sh --background
+./run-vm.sh --background
 
 i=0
 until grep -q "WIFITEST READY" out/console.log 2>/dev/null; do

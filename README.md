@@ -42,12 +42,9 @@ is in `out/console.log`.
 
 Boot the VM with the console on the terminal:
 
-    sudo ./run-vm.sh
+    ./run-vm.sh
 
 Press Ctrl-A X to quit QEMU.
-
-QEMU needs root to claim the USB device. Set `SUDO=` to run `run-test.sh`
-without sudo.
 
 ## Test network
 
