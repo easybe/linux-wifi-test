@@ -53,6 +53,11 @@ if [ -n "$txop" ]; then
     grep tx_queue_data2_burst /tmp/hostapd.conf
 fi
 
+# Makes rtl8xxxu log the EDCA parameters it writes to the chip.
+mount -t debugfs debugfs /sys/kernel/debug
+echo 'func rtl8xxxu_conf_tx +p' > /sys/kernel/debug/dynamic_debug/control \
+    2>/dev/null
+
 hostapd /tmp/hostapd.conf > /tmp/hostapd.log 2>&1 &
 tail -f /tmp/hostapd.log &
 
@@ -62,6 +67,7 @@ until grep -q AP-ENABLED /tmp/hostapd.log; do
     [ "$i" -gt 30 ] && fail "hostapd did not start"
     sleep 1
 done
+dmesg | grep conf_tx
 
 # No router and no DNS server, so the Mac keeps its default route.
 # The VM starts without leases. Clients often rejoin with the address from
