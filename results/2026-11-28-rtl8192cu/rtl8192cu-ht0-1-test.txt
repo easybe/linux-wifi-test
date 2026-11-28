@@ -1,0 +1,161 @@
+Starting VM
+Using adapter 0x7392:0x7811 802.11n WLAN Adapter
+VM ready
+Joining rtl8xxxu-test
+en0 address: 192.168.50.150
+iperf3 Mac to VM
+Connecting to host 192.168.50.1, port 5201
+[  5] local 192.168.50.150 port 62630 connected to 192.168.50.1 port 5201
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.00   sec  1.25 MBytes  10.5 Mbits/sec                  
+[  5]   1.00-2.01   sec  1.25 MBytes  10.4 Mbits/sec                  
+[  5]   2.01-3.00   sec   640 KBytes  5.29 Mbits/sec                  
+[  5]   3.00-4.01   sec  1.38 MBytes  11.4 Mbits/sec                  
+[  5]   4.01-5.01   sec   896 KBytes  7.37 Mbits/sec                  
+[  5]   5.01-6.01   sec  1.38 MBytes  11.5 Mbits/sec                  
+[  5]   6.01-7.01   sec   128 KBytes  1.05 Mbits/sec                  
+[  5]   7.01-8.01   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   8.01-9.01   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   9.01-10.01  sec  2.62 MBytes  22.0 Mbits/sec                  
+[  5]  10.01-11.01  sec  1.62 MBytes  13.6 Mbits/sec                  
+[  5]  11.01-12.00  sec  1.12 MBytes  9.51 Mbits/sec                  
+[  5]  12.00-13.00  sec   256 KBytes  2.10 Mbits/sec                  
+[  5]  13.00-14.00  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  14.00-15.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  15.01-16.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  16.01-17.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  17.01-18.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  18.01-19.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  19.01-20.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  20.01-21.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  21.01-22.00  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  22.00-23.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  23.01-24.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  24.01-25.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  25.01-26.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  26.01-27.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  27.01-28.01  sec  2.12 MBytes  17.9 Mbits/sec                  
+[  5]  28.01-29.01  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  29.01-30.01  sec  0.00 Bytes  0.00 bits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-30.01  sec  14.6 MBytes  4.09 Mbits/sec                  sender
+[  5]   0.00-37.77  sec  13.4 MBytes  2.97 Mbits/sec                  receiver
+
+iperf Done.
+Station statistics:
+time      station              signal  tx bitrate            rx bitrate                  retries  failed
+16:28:44  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      -       -
+16:28:45  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:46  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:47  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:48  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:49  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:50  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:51  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:52  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:53  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:54  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:55  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:56  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:57  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:58  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:28:59  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:00  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:01  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:02  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:03  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:04  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:05  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:06  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:07  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:08  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:09  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:10  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:11  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:12  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:13  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:14  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:15  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:16  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:17  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:18  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:19  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:20  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+iperf3 VM to Mac
+Connecting to host 192.168.50.1, port 5201
+Reverse mode, remote host 192.168.50.1 is sending
+[  5] local 192.168.50.150 port 62636 connected to 192.168.50.1 port 5201
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.01   sec  2.38 MBytes  19.7 Mbits/sec                  
+[  5]   1.01-2.00   sec  2.12 MBytes  18.0 Mbits/sec                  
+[  5]   2.00-3.01   sec  2.12 MBytes  17.7 Mbits/sec                  
+[  5]   3.01-4.01   sec  2.00 MBytes  16.7 Mbits/sec                  
+[  5]   4.01-5.00   sec  1.75 MBytes  14.8 Mbits/sec                  
+[  5]   5.00-6.01   sec   384 KBytes  3.12 Mbits/sec                  
+[  5]   6.01-7.01   sec   640 KBytes  5.24 Mbits/sec                  
+[  5]   7.01-8.01   sec   640 KBytes  5.24 Mbits/sec                  
+[  5]   8.01-9.01   sec  1.12 MBytes  9.44 Mbits/sec                  
+[  5]   9.01-10.01  sec   640 KBytes  5.25 Mbits/sec                  
+[  5]  10.01-11.00  sec   256 KBytes  2.11 Mbits/sec                  
+[  5]  11.00-12.01  sec   128 KBytes  1.04 Mbits/sec                  
+[  5]  12.01-13.00  sec  0.00 Bytes  0.00 bits/sec                  
+[  5]  13.00-14.01  sec   512 KBytes  4.16 Mbits/sec                  
+[  5]  14.01-15.01  sec   512 KBytes  4.19 Mbits/sec                  
+[  5]  15.01-16.01  sec   256 KBytes  2.10 Mbits/sec                  
+[  5]  16.01-17.01  sec   512 KBytes  4.19 Mbits/sec                  
+[  5]  17.01-18.00  sec   512 KBytes  4.23 Mbits/sec                  
+[  5]  18.00-19.01  sec   640 KBytes  5.22 Mbits/sec                  
+[  5]  19.01-20.01  sec   384 KBytes  3.14 Mbits/sec                  
+[  5]  20.01-21.01  sec   512 KBytes  4.20 Mbits/sec                  
+[  5]  21.01-22.01  sec   512 KBytes  4.19 Mbits/sec                  
+[  5]  22.01-23.01  sec   768 KBytes  6.31 Mbits/sec                  
+[  5]  23.01-24.01  sec   640 KBytes  5.23 Mbits/sec                  
+[  5]  24.01-25.00  sec   512 KBytes  4.22 Mbits/sec                  
+[  5]  25.00-26.01  sec   384 KBytes  3.12 Mbits/sec                  
+[  5]  26.01-27.01  sec   768 KBytes  6.29 Mbits/sec                  
+[  5]  27.01-28.01  sec   512 KBytes  4.19 Mbits/sec                  
+[  5]  28.01-29.01  sec   384 KBytes  3.15 Mbits/sec                  
+[  5]  29.01-30.01  sec   384 KBytes  3.14 Mbits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-30.31  sec  26.1 MBytes  7.23 Mbits/sec   25            sender
+[  5]   0.00-30.01  sec  22.6 MBytes  6.32 Mbits/sec                  receiver
+
+iperf Done.
+Station statistics:
+time      station              signal  tx bitrate            rx bitrate                  retries  failed
+16:29:22  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          36.0 MBit/s                      -       -
+16:29:23  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:24  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:25  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          36.0 MBit/s                      0       0
+16:29:26  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          36.0 MBit/s                      0       0
+16:29:27  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:28  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:29  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:30  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          36.0 MBit/s                      0       0
+16:29:31  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:32  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:33  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:34  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:35  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:36  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:37  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:38  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:39  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:40  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:41  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:42  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:43  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:44  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:45  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:46  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:47  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:48  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+16:29:49  76:8f:b2:49:f2:fa   -35 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:50  76:8f:b2:49:f2:fa   -36 dBm  54.0 MBit/s          48.0 MBit/s                      0       0
+16:29:51  76:8f:b2:49:f2:fa   -34 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+
+Summary:
+Mac to VM: [  5]   0.00-37.77  sec  13.4 MBytes  2.97 Mbits/sec                  receiver
+VM to Mac: [  5]   0.00-30.01  sec  22.6 MBytes  6.32 Mbits/sec                  receiver

@@ -1,3 +1,56 @@
+2026-11-28 -- rtl8192cu compared with rtl8xxxu
+
+1. With an 802.11n client, rtl8192cu transmits faster than rtl8xxxu, 33.2
+   compared with 23.1 Mbit/s on average. rtl8192cu varies more between
+   runs, and iperf3 counts 22 to 59 TCP retransmits per run. rtl8xxxu has
+   0 to 2.
+2. With an 802.11g client, rtl8192cu transmits at 12.0 Mbit/s and
+   rtl8xxxu at 8.5 Mbit/s. Both are far below the 802.11n numbers. The
+   spread between rounds is large for both drivers.
+3. In the receive direction (Mac to VM), the two drivers show no
+   significant difference.
+
+Throughput in Mbit/s, iperf3 receiver side, 30 s per run. rtl8xxxu is the
+driver at ba8ac5517654. Each round runs all four combinations in a row,
+so both drivers see similar channel conditions.
+
+    Driver     Client  Direction   Round 1  Round 2  Round 3  Mean
+    rtl8192cu  11n     Mac to VM      35.3     33.4     28.5  32.4
+    rtl8xxxu   11n     Mac to VM      24.2     34.2     33.2  30.5
+    rtl8192cu  11n     VM to Mac      41.1     16.1     42.3  33.2
+    rtl8xxxu   11n     VM to Mac      24.8     24.3     20.1  23.1
+    rtl8192cu  11g     Mac to VM      2.97     7.83     8.70   6.5
+    rtl8xxxu   11g     Mac to VM      12.5     8.36     3.15   8.0
+    rtl8192cu  11g     VM to Mac      6.32     16.2     13.5  12.0
+    rtl8xxxu   11g     VM to Mac      11.5     8.63     5.45   8.5
+
+TCP retransmits in the VM to Mac direction:
+
+    Driver     Client  Round 1  Round 2  Round 3
+    rtl8192cu  11n          22       59       36
+    rtl8xxxu   11n           0        0        2
+    rtl8192cu  11g          25       16       16
+    rtl8xxxu   11g           1        0        4
+
+The setup is the same as in the gen1 rate ID entry below. The raw data is
+in results/2026-11-28-rtl8192cu/.
+
+Details:
+
+- On 1, rtl8192cu dropped to 16.1 Mbit/s in round 2, with per-second
+  values between 5 and 33 Mbit/s. Both drivers report a tx bitrate of
+  MCS 7. The bitrate rtl8xxxu reports is the highest supported rate, not
+  the rate actually used.
+- On 1, rtl8192cu reports a signal of 10 dBm for most samples with an
+  802.11n client, which is not a valid value. With an 802.11g client, it
+  reports -33 to -37 dBm. rtl8xxxu reports -43 to -50 dBm.
+- On 2, the channel was busier than during the gen1 rate ID measurements.
+  rtl8xxxu with an 802.11g client reached 17.0 Mbit/s then and 8.5 Mbit/s
+  now. Compare numbers only within the same entry.
+- The adapter did not hang in these 12 runs.
+
+---
+
 2026-11-28 -- Gen1 rate ID fix with 802.11g clients
 
 1. With an 802.11g client, the old rtl8xxxu driver (7cd8495c0f16)
