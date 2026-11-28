@@ -35,10 +35,8 @@ Run the test:
 
     ./run-test.sh
 
-The Mac has no normal wifi connection during the test. Afterwards, the script
-turns wifi off and on again, so the Mac rejoins its usual network. The results
-are in `out/iperf3-upload.txt` and `out/iperf3-download.txt`, the VM console
-is in `out/console.log`.
+The results are in `out/iperf3-upload.txt` and `out/iperf3-download.txt`.
+The VM console is in `out/console.log`.
 
 Boot the VM with the console on the terminal:
 

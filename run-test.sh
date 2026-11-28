@@ -1,10 +1,6 @@
 #!/bin/sh
 # Starts the test VM, joins its AP with the Mac's wifi interface and runs
 # iperf3 in both directions. The results are in out/iperf3-*.txt.
-#
-# The Mac has no normal wifi connection during the test. At the end, the
-# script removes the test network and turns wifi off and on again, so the
-# Mac rejoins its usual network.
 
 set -eu
 
@@ -23,21 +19,7 @@ stop_vm() {
     fi
 }
 
-restore_wifi() {
-    echo "Restoring wifi"
-    networksetup -removepreferredwirelessnetwork "$WIFI_IF" "$SSID" \
-        >/dev/null 2>&1 || true
-    networksetup -setairportpower "$WIFI_IF" off
-    networksetup -setairportpower "$WIFI_IF" on
-}
-
-cleanup() {
-    stop_vm
-    [ -n "${joined:-}" ] && restore_wifi
-    return 0
-}
-
-trap cleanup EXIT
+trap stop_vm EXIT
 trap 'exit 1' INT TERM
 
 echo "Starting VM"
@@ -61,7 +43,6 @@ echo "VM ready"
 # The join fails while the Mac has not yet seen the AP in a scan.
 # networksetup exits with 0 even then, so the loop checks the address.
 echo "Joining $SSID"
-joined=1
 i=0
 until ipconfig getifaddr "$WIFI_IF" | grep -q '^192\.168\.50\.'; do
     i=$((i + 1))
