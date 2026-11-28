@@ -1,6 +1,7 @@
 #!/bin/sh
 # Starts the test VM, joins its AP with the Mac's wifi interface and runs
-# iperf3 in both directions. The results are in out/iperf3-*.txt.
+# iperf3 in both directions. The results are in out/iperf3-*.txt. The
+# station statistics of the transfers are in out/rate-*.txt.
 
 set -eu
 
@@ -54,10 +55,21 @@ until ipconfig getifaddr "$WIFI_IF" | grep -q '^192\.168\.50\.'; do
 done
 echo "$WIFI_IF address: $(ipconfig getifaddr "$WIFI_IF")"
 
+# Runs iperf3 and then prints the station statistics of the transfer.
+# The results go to out/iperf3-NAME.txt and out/rate-NAME.txt.
+run_iperf3() {
+    name=$1
+    shift
+    start=$(wc -l < out/stations.log)
+    iperf3 -c "$SERVER" -t "$DURATION" "$@" | tee "out/iperf3-$name.txt"
+    echo "Station statistics:"
+    ./monitor-rate.sh --since "$start" | tee "out/rate-$name.txt"
+}
+
 echo "iperf3 Mac to VM"
-iperf3 -c "$SERVER" -t "$DURATION" | tee out/iperf3-upload.txt
+run_iperf3 upload
 echo "iperf3 VM to Mac"
-iperf3 -c "$SERVER" -t "$DURATION" -R | tee out/iperf3-download.txt
+run_iperf3 download -R
 
 echo
 echo "Summary:"

@@ -42,6 +42,8 @@ Run the test:
     ./run-test.sh
 
 The results are in `out/iperf3-upload.txt` and `out/iperf3-download.txt`.
+The test also prints the station statistics of each transfer and writes them
+to `out/rate-upload.txt` and `out/rate-download.txt`.
 The VM console is in `out/console.log`.
 
 Boot the VM with the console on the terminal:
