@@ -53,5 +53,15 @@ dnsmasq --interface=wlan0 --bind-interfaces --port=0 \
 
 iperf3 -s -D || fail "iperf3 did not start"
 
+# Writes the station statistics to the second console once per second.
+# run-vm.sh logs that console to out/stations.log.
+if [ -e /dev/hvc0 ]; then
+    while :; do
+        echo "time: $(date +%T)"
+        iw dev wlan0 station dump
+        sleep 1
+    done > /dev/hvc0 2>&1 &
+fi
+
 echo "WIFITEST READY"
 exec setsid -c /bin/sh

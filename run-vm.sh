@@ -8,6 +8,9 @@
 #
 # With --background, QEMU runs in the background and writes the console
 # only to out/console.log. Its PID is in out/qemu.pid.
+#
+# The VM writes the station statistics to out/stations.log. Use
+# monitor-rate.sh to follow them.
 
 set -eu
 
@@ -23,7 +26,7 @@ if [ -z "${USB_VENDOR:-}" ] || [ -z "${USB_PRODUCT:-}" ]; then
     USB_PRODUCT=${ids#* }
 fi
 
-rm -f out/console.log out/qemu.log out/qemu.pid
+rm -f out/console.log out/qemu.log out/qemu.pid out/stations.log
 cat out/initramfs.cpio.gz out/rtl8xxxu.cpio.gz > out/initrd.cpio.gz
 
 qemu() {
@@ -35,6 +38,9 @@ qemu() {
         -nic none \
         -device qemu-xhci,id=xhci \
         -device usb-host,bus=xhci.0,vendorid="$USB_VENDOR",productid="$USB_PRODUCT" \
+        -device virtio-serial-device \
+        -chardev file,id=stations,path=out/stations.log \
+        -device virtconsole,chardev=stations \
         -display none "$@"
 }
 

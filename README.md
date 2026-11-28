@@ -50,6 +50,11 @@ Boot the VM with the console on the terminal:
 
 Press Ctrl-A X to quit QEMU.
 
+Follow the station statistics of the running VM, e.g. the tx and rx bitrate
+during a transfer:
+
+    ./monitor-rate.sh
+
 ## Test network
 
 - SSID: `rtl8xxxu-test`
