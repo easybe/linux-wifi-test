@@ -46,7 +46,9 @@ until grep -q AP-ENABLED /tmp/hostapd.log; do
 done
 
 # No router and no DNS server, so the Mac keeps its default route.
-dnsmasq --interface=wlan0 --bind-interfaces --port=0 \
+# The VM starts without leases. Clients often rejoin with the address from
+# an earlier run. Only an authoritative server answers such a request.
+dnsmasq --interface=wlan0 --bind-interfaces --port=0 --dhcp-authoritative \
     --dhcp-range=192.168.50.100,192.168.50.150,1h \
     --dhcp-option=option:router --log-dhcp --log-facility=- \
     || fail "dnsmasq did not start"
