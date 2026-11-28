@@ -5,8 +5,8 @@
 # Without options, the console is on the terminal and also logged to
 # out/console.log. Press Ctrl-A X to quit.
 #
-# With --background, QEMU runs as a daemon and writes the console only to
-# out/console.log. Its PID is in out/qemu.pid.
+# With --background, QEMU runs in the background and writes the console
+# only to out/console.log. Its PID is in out/qemu.pid.
 
 set -eu
 
@@ -15,24 +15,27 @@ cd "$(dirname "$0")"
 USB_VENDOR=${USB_VENDOR:-0x7392}
 USB_PRODUCT=${USB_PRODUCT:-0x7822}
 
-rm -f out/console.log out/qemu.pid
+rm -f out/console.log out/qemu.log out/qemu.pid
 
+qemu() {
+    qemu-system-aarch64 \
+        -M virt -accel hvf -cpu host -smp 2 -m 1G \
+        -kernel out/Image \
+        -initrd out/initramfs.cpio.gz \
+        -append "console=ttyAMA0 rdinit=/init" \
+        -nic none \
+        -device qemu-xhci,id=xhci \
+        -device usb-host,bus=xhci.0,vendorid="$USB_VENDOR",productid="$USB_PRODUCT" \
+        -display none "$@"
+}
+
+# QEMU's -daemonize crashes on macOS, so the script puts QEMU in the
+# background itself. QEMU messages go to out/qemu.log.
 if [ "${1:-}" = --background ]; then
-    console="-chardev file,id=con,path=out/console.log
-             -serial chardev:con -monitor none -display none
-             -daemonize -pidfile out/qemu.pid"
+    qemu -chardev file,id=con,path=out/console.log -serial chardev:con \
+        -monitor none -pidfile out/qemu.pid \
+        </dev/null >out/qemu.log 2>&1 &
 else
-    console="-chardev stdio,id=con,mux=on,signal=off,logfile=out/console.log
-             -serial chardev:con -mon chardev=con -display none"
+    qemu -chardev stdio,id=con,mux=on,signal=off,logfile=out/console.log \
+        -serial chardev:con -mon chardev=con
 fi
-
-# shellcheck disable=SC2086
-exec qemu-system-aarch64 \
-    -M virt -accel hvf -cpu host -smp 2 -m 1G \
-    -kernel out/Image \
-    -initrd out/initramfs.cpio.gz \
-    -append "console=ttyAMA0 rdinit=/init" \
-    -nic none \
-    -device qemu-xhci,id=xhci \
-    -device usb-host,bus=xhci.0,vendorid="$USB_VENDOR",productid="$USB_PRODUCT" \
-    $console
