@@ -1,0 +1,66 @@
+2026-11-28 -- Gen1 rate ID fix with 802.11g clients
+
+1. With an 802.11g client, the old rtl8xxxu driver (7cd8495c0f16)
+   transmits at 0.59 Mbit/s. The new driver (ba8ac5517654) reaches
+   17.0 Mbit/s, about 29 times more. This reproduces the issue fixed in
+   commit c7df1ba492b5 ("wifi: rtl8xxxu: Fix low gen1 TX throughput in AP
+   mode").
+2. With an 802.11n client, both drivers perform the same. The old driver
+   always uses rate ID 0, which is correct for 802.11n stations. That is
+   why tests with an 802.11n client did not show the issue.
+3. The adapter can hang when QEMU is killed during a transfer. It then
+   needs to be replugged.
+
+Throughput in Mbit/s, iperf3 receiver side, 30 s per run. "Mac to VM"
+means the adapter receives. "VM to Mac" means the adapter transmits.
+
+    Driver  Client  Direction   Round 1  Round 2  Round 3  Mean
+    old     11n     Mac to VM      43.8     45.9     33.1  40.9
+    new     11n     Mac to VM      48.0     46.9     38.1  44.3
+    old     11n     VM to Mac      28.4     26.9     23.9  26.4
+    new     11n     VM to Mac      37.9     26.1     21.6  28.5
+    old     11g     Mac to VM      7.21     8.18     6.19   7.2
+    new     11g     Mac to VM      11.3     14.8     11.6  12.6
+    old     11g     VM to Mac     0.594    0.629    0.559  0.59
+    new     11g     VM to Mac      17.1     18.4     15.5  17.0
+
+Setup:
+
+    Adapter  Edimax 0x7392:0x7811, RTL8188CU, 1T1R
+    Kernel   Linux 7.4-rc4 at ba8ac5517654
+    AP       hostapd, channel 6, no security, shared with other networks
+    Client   Mac built-in wifi, signal about -45 dBm
+    11g      hostapd with ieee80211n=0
+
+The new driver contains these commits on top of the old one:
+
+    ba8ac5517654 wifi: rtl8xxxu: Fix maximum number of stations in AP mode
+    c7df1ba492b5 wifi: rtl8xxxu: Fix low gen1 TX throughput in AP mode
+    b7f8ba2c18bb wifi: rtl8xxxu: Fix AIFS being too short
+    20f6af6d0435 wifi: rtl8xxxu: Make sure TX rate is reported in AP mode
+    d4c92a5ec16f wifi: rtl8xxxu: Add rtl8xxxu_calc_rate_params()
+    d275d1095393 wifi: rtl8xxxu: Use macid in rtl8xxxu_fill_txdesc_v1()
+    31ecf6b86346 wifi: rtl8xxxu: Use macid in rtl8xxxu_update_rate_mask()
+
+The raw data is in results/2026-11-28-gen1-rate-id/.
+
+Details:
+
+- On 1, the old driver delivers about 128 KBytes per second, with an empty
+  interval every two or three seconds. iperf3 counts only 0 or 1 TCP
+  retransmits per run. The Mac to VM direction also improves with the new
+  driver, from 7.2 to 12.6 Mbit/s. The adapter only sends TCP ACKs in this
+  direction.
+- On 1, iw reports the tx bitrate as "(unknown)" with the old driver and an
+  802.11g client. The new driver reports 54.0 MBit/s. The rx bitrate is 48
+  to 54 MBit/s with both drivers.
+- On 2, the spread between rounds is larger than the difference between
+  the means. The tx bitrate is MCS 7 with both drivers. The AIFS and
+  station limit fixes are not visible in this test.
+- On 3, macOS cancelled a pending request on the bulk-out endpoint 0x03
+  when QEMU exited and then reset the device. The device did not answer
+  SET_ADDRESS, and macOS disabled the port after eight tries. This
+  happened once in these measurements, after a new driver run. The same
+  cancelled request after an old driver run did not hang the device.
+
+---
