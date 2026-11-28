@@ -1,8 +1,8 @@
 #!/bin/sh
 # Boots out/Image in QEMU and passes the wifi adapter through to the VM.
 # The initrd is out/initramfs.cpio.gz with the driver archive appended.
-# The kernel unpacks both archives. The driver archive is
-# out/rtl8xxxu.cpio.gz, or the one given with DRIVER.
+# The kernel unpacks both archives. DRIVER and COMMIT select the driver
+# archive, see driver.sh.
 #
 # With HT=0, the AP runs without 802.11n, so clients connect as 802.11g
 # stations.
@@ -21,20 +21,19 @@ set -eu
 cd "$(dirname "$0")"
 
 LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
+. ./driver.sh
 
 # Set USB_VENDOR and USB_PRODUCT to skip the detection.
 if [ -z "${USB_VENDOR:-}" ] || [ -z "${USB_PRODUCT:-}" ]; then
-    ids=$(./detect-adapter.py \
-        "$LINUX_SRC/drivers/net/wireless/realtek/rtl8xxxu/core.c")
+    ids=$(./detect-adapter.py "$LINUX_SRC/$DRIVER_IDS")
     USB_VENDOR=${ids% *}
     USB_PRODUCT=${ids#* }
 fi
 
-DRIVER=${DRIVER:-out/rtl8xxxu.cpio.gz}
 HT=${HT:-1}
 
 rm -f out/console.log out/qemu.log out/qemu.pid out/stations.log
-cat out/initramfs.cpio.gz "$DRIVER" > out/initrd.cpio.gz
+cat out/initramfs.cpio.gz "$DRIVER_ARCHIVE" > out/initrd.cpio.gz
 
 qemu() {
     qemu-system-aarch64 \

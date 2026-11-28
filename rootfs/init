@@ -20,8 +20,10 @@ fail() {
 
 ip link set lo up
 
-# The module comes from a separate archive. See build-driver.sh.
-insmod /lib/modules/rtl8xxxu.ko || fail "cannot load rtl8xxxu"
+# The modules come from a separate archive. See build-driver.sh.
+for m in $(cat /lib/modules/load); do
+    insmod "/lib/modules/$m" || fail "cannot load $m"
+done
 
 echo "Waiting for wlan0"
 i=0

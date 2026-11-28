@@ -1,14 +1,16 @@
 # rtl8xxxu test setup
 
-Tests the rtl8xxxu wifi driver with a USB wifi adapter.
+Tests the rtl8xxxu wifi driver with a USB wifi adapter. The rtlwifi
+driver rtl8192cu can be tested for comparison.
 The kernel runs in QEMU on an Apple Silicon Mac. The VM runs an AP with
 hostapd, a DHCP server with dnsmasq and an iperf3 server. The Mac joins the
 AP with its own wifi interface and runs iperf3 in both directions.
 
-`run-vm.sh` picks the connected USB adapter that rtl8xxxu supports, based on
-the driver's device table. Set `USB_VENDOR` and `USB_PRODUCT` to pick an
-adapter by hand. Untested devices are enabled with `CONFIG_RTL8XXXU_UNTESTED`.
-The rtlwifi driver for RTL8192CU is disabled, so it cannot claim the adapter.
+`run-vm.sh` picks the connected USB adapter that the driver under test
+supports, based on the driver's device table. Set `USB_VENDOR` and
+`USB_PRODUCT` to pick an adapter by hand. Untested devices are enabled with
+`CONFIG_RTL8XXXU_UNTESTED`. Both drivers are built as modules. The VM loads
+only the modules of the driver under test.
 
 ## Requirements
 
@@ -32,8 +34,8 @@ Build the kernel and the initramfs:
     ./build-rootfs.sh
 
 The kernel config is the arm64 defconfig plus `kernel.config`. The driver
-is a module in a separate archive. After a driver change, rebuild only the
-module:
+modules are in a separate archive. After a driver change, rebuild only the
+modules:
 
     ./build-driver.sh
 
@@ -46,14 +48,20 @@ The test also prints the station statistics of each transfer and writes them
 to `out/rate-upload.txt` and `out/rate-download.txt`.
 The VM console is in `out/console.log`.
 
-To test the driver of another commit, build it and pass its archive with
-`DRIVER`:
+`DRIVER` selects the driver under test, `rtl8xxxu` (default) or
+`rtl8192cu`. Set it for both the build and the test:
+
+    DRIVER=rtl8192cu ./build-driver.sh
+    DRIVER=rtl8192cu ./run-test.sh
+
+To test the driver of another commit, build it and pass the commit with
+`COMMIT`:
 
     ./build-driver.sh 7cd8495c0f16
-    DRIVER=out/rtl8xxxu-7cd8495c0f16.cpio.gz ./run-test.sh
+    COMMIT=7cd8495c0f16 ./run-test.sh
 
 Set `HT=0` to run the AP without 802.11n. Clients then connect as 802.11g
-stations. Both variables also work with `run-vm.sh`.
+stations. These variables also work with `run-vm.sh`.
 
 Boot the VM with the console on the terminal:
 
