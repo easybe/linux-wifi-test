@@ -1,0 +1,54 @@
+#!/bin/sh
+# Init script of the test VM.
+# Starts an AP on wlan0 with DHCP and an iperf3 server, then prints
+# "WIFITEST READY" on the console.
+
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mkdir -p /dev/pts /run /tmp /var/lib/misc
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /tmp
+
+fail() {
+    echo "WIFITEST FAILED: $*"
+    exec /bin/sh
+}
+
+ip link set lo up
+
+echo "Waiting for wlan0"
+i=0
+until [ -e /sys/class/net/wlan0 ]; do
+    i=$((i + 1))
+    [ "$i" -gt 30 ] && fail "no wlan0"
+    sleep 1
+done
+iw dev wlan0 info
+
+ip link set wlan0 up
+ip addr add 192.168.50.1/24 dev wlan0
+
+hostapd /etc/hostapd/hostapd.conf > /tmp/hostapd.log 2>&1 &
+tail -f /tmp/hostapd.log &
+
+i=0
+until grep -q AP-ENABLED /tmp/hostapd.log; do
+    i=$((i + 1))
+    [ "$i" -gt 30 ] && fail "hostapd did not start"
+    sleep 1
+done
+
+# No router and no DNS server, so the Mac keeps its default route.
+dnsmasq --interface=wlan0 --bind-interfaces --port=0 \
+    --dhcp-range=192.168.50.100,192.168.50.150,1h \
+    --dhcp-option=option:router --log-dhcp --log-facility=- \
+    || fail "dnsmasq did not start"
+
+iperf3 -s -D || fail "iperf3 did not start"
+
+echo "WIFITEST READY"
+exec setsid -c /bin/sh

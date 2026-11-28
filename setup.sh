@@ -1,0 +1,38 @@
+#!/bin/sh
+# Builds the kernel build image and starts the build container.
+# The build output and the ccache live in named volumes, so they survive
+# container restarts, container removal and image rebuilds.
+# Running it again is safe.
+
+set -eu
+
+cd "$(dirname "$0")"
+
+IMAGE=rtl8xxxu-build
+CONTAINER=rtl8xxxu-build
+LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
+
+docker build -t "$IMAGE" docker
+
+docker volume create rtl8xxxu-build >/dev/null
+docker volume create rtl8xxxu-ccache >/dev/null
+
+state=$(docker inspect -f '{{.State.Status}}' "$CONTAINER" 2>/dev/null || true)
+case "$state" in
+    running)
+        echo "Container $CONTAINER is already running."
+        ;;
+    "")
+        docker run -d --name "$CONTAINER" \
+            -v "$LINUX_SRC":/src/linux:ro \
+            -v "$PWD":/work \
+            -v rtl8xxxu-build:/build \
+            -v rtl8xxxu-ccache:/ccache \
+            "$IMAGE" sleep infinity >/dev/null
+        echo "Started container $CONTAINER."
+        ;;
+    *)
+        docker start "$CONTAINER" >/dev/null
+        echo "Restarted container $CONTAINER."
+        ;;
+esac
