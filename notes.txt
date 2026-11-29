@@ -51,10 +51,11 @@ results/2026-11-28-txop/.
 
 Details:
 
-- On 1, the RTL8188GU uses rtl8xxxu's gen2 code path. Rate adaptation runs
-  in the firmware. The A-MPDU limit in REG_MAX_AGGR_NUM is 0x0c14 instead
-  of 0x0a, and ampdu_max_time is 0x5e. Any of these may explain the
-  difference to the RTL8188CU. This test does not tell them apart.
+- On 1, the RTL8188GU uses rtl8xxxu's gen2 code path. The A-MPDU limit in
+  REG_MAX_AGGR_NUM is 0x0c14 instead of 0x0a, and ampdu_max_time is 0x5e.
+  The firmware does the rate adaptation of data frames on both chips, but
+  the firmware differs. Any of these may explain the difference to the
+  RTL8188CU. This test does not tell them apart.
 - On 2 and the RTL8188CU numbers, a TXOP limit of 3 ms seems to help the
   RTL8188CU more than the RTL8188GU. More rounds are needed to confirm it.
 - With the RTL8188GU, iw reports a constant signal of -28 dBm and 0 retries
