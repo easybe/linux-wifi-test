@@ -1,0 +1,31 @@
+time      station              signal  tx bitrate            rx bitrate                  retries  failed
+10:23:46  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      -       -
+10:23:47  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:48  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:49  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:50  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:51  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:52  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:53  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:54  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:55  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:56  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:57  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:58  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:23:59  76:8f:b2:49:f2:fa   -42 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:00  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:01  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:02  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:03  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:04  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:05  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:06  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:07  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:08  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:09  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:10  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:11  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:12  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:13  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:14  76:8f:b2:49:f2:fa   -40 dBm  54.0 MBit/s          54.0 MBit/s                      0       0
+10:24:15  76:8f:b2:49:f2:fa   -41 dBm  54.0 MBit/s          54.0 MBit/s                      0       0

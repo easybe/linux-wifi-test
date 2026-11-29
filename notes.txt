@@ -1,3 +1,54 @@
+2026-11-29 -- Parts of the gen1 rate ID fix
+
+1. Passing the rate adaptive ID with H2C_SET_RATE_MASK brings the whole
+   gain with an 802.11g client. TX throughput rises from 0.59 to
+   13.9 Mbit/s.
+2. Setting the ID in the TX descriptor as well makes no clear difference.
+   TX rises from 13.9 to 14.9 Mbit/s, but the ranges of the rounds
+   overlap.
+3. ID 7 for group data frames makes no difference, as expected. iperf3
+   only sends unicast frames.
+
+The gen1 rate ID fix, formerly c7df1ba492b5, is now three commits on the
+rtl8xxxu branch:
+
+    e8a6f0141842 wifi: rtl8xxxu: Fix low gen1 TX throughput in AP mode
+    a0c11fc11ed3 wifi: rtl8xxxu: Set rate adaptive ID in gen1 TX descriptor
+    44d8e274e83a wifi: rtl8xxxu: Set gen1 rate adaptive ID of group data frames
+
+Throughput of the RTL8188CU with an 802.11g client in Mbit/s, iperf3
+receiver side, 30 s per run. Each round runs all four steps in a row.
+
+    Step       Direction   Round 1  Round 2  Round 3  Mean
+    parent     Mac to VM      6.27     6.33     6.25   6.28
+    + H2C      Mac to VM      12.4     13.1     12.0   12.5
+    + TX desc  Mac to VM      11.6     11.7     9.29   10.9
+    + group    Mac to VM      12.7     12.6     12.6   12.6
+    parent     VM to Mac     0.629    0.594    0.559   0.59
+    + H2C      VM to Mac      13.6     14.5     13.5   13.9
+    + TX desc  VM to Mac      16.5     14.1     14.0   14.9
+    + group    VM to Mac      14.7     14.8     14.9   14.8
+
+The parent is b7f8ba2c18bb. The setup is the same as in the gen1 rate ID
+entry below. The raw data is in results/2026-11-29-rate-id-split/. The
+file names use the commit hashes from before the messages were reworded,
+with the same trees:
+
+    714608261f4c  e8a6f0141842 (+ H2C)
+    19753c9e2f8e  a0c11fc11ed3 (+ TX desc)
+    671237d45516  44d8e274e83a (+ group)
+
+Details:
+
+- On 1, iperf3 counts 0 or 1 TCP retransmits per run for all steps.
+- On 2, the Mac to VM direction drops from 12.5 to 10.9 Mbit/s, mostly
+  because of 9.29 Mbit/s in round 3. The next step, which only changes
+  group frames, is back at 12.6 Mbit/s. This looks like noise.
+- iw reports a tx bitrate of 54.0 MBit/s for all steps. This is the
+  highest rate of the station, not the rate actually used.
+
+---
+
 2026-11-28 -- RTL8188GU and the TXOP limit
 
 1. With rtl8xxxu, the RTL8188GU transmits much faster than the RTL8188CU.

@@ -1,0 +1,322 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x610f0000]
+[    0.000000] Linux version 7.4.0-rc4 (root@7f2bbe0a3c31) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #5 SMP PREEMPT_DYNAMIC Sat Nov 28 17:11:26 UTC 2026
+[    0.000000] KASLR enabled
+[    0.000000] random: crng init done
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x7fdf0300-0x7fdf29ff]
+[    0.000000] cma: Reserved 32 MiB at 0x000000007dc00000
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] percpu: Embedded 26 pages/cpu s68696 r8192 d29608 u106496
+[    0.000000] CPU features: detected: Address authentication (IMP DEF algorithm)
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: console=ttyAMA0 rdinit=/init wifitest.ht=0
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size adjusted to 1MB
+[    0.000000] software IO TLB: area num 2.
+[    0.000000] software IO TLB: mapped [mem 0x000000007cb00000-0x000000007cc00000] (1MB)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 262144
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] Dynamic Preempt: full
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 24.00MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+[    0.000000] sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+[    0.000043] Console: colour dummy device 80x25
+[    0.000056] Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=96000)
+[    0.000056] pid_max: default: 32768 minimum: 301
+[    0.000114] VFS: Disk quotas dquot_6.6.0
+[    0.000115] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.000119] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.000121] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.000175] VFS: Finished mounting rootfs on nullfs
+[    0.000387] rcu: Hierarchical SRCU implementation.
+[    0.000387] rcu: 	Max phase no-delay instances is 1000.
+[    0.000402] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.000552] EFI services will not be available.
+[    0.000563] smp: Bringing up secondary CPUs ...
+[    0.000750] CPU1: Booted secondary processor 0x0000000001 [0x610f0000]
+[    0.000809] smp: Brought up 1 node, 2 CPUs
+[    0.000809] SMP: Total of 2 processors activated.
+[    0.000810] CPU: All CPU(s) started at EL1
+[    0.000815] CPU features: detected: Branch Target Identification
+[    0.000816] CPU features: detected: ARMv8.4 Translation Table Level
+[    0.000816] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.000817] CPU features: detected: Common not Private translations
+[    0.000817] CPU features: detected: CRC32 instructions
+[    0.000817] CPU features: detected: Data independent timing control (DIT)
+[    0.000817] CPU features: detected: E0PD
+[    0.000818] CPU features: detected: Enhanced Privileged Access Never
+[    0.000818] CPU features: detected: Generic authentication (IMP DEF algorithm)
+[    0.000818] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.000819] CPU features: detected: LSE atomic instructions
+[    0.000819] CPU features: detected: Privileged Access Never
+[    0.000819] CPU features: detected: RAS Extension Support
+[    0.000819] CPU features: detected: Speculation barrier (SB)
+[    0.000820] CPU features: detected: TLB range maintenance instructions
+[    0.000820] CPU features: detected: XNX
+[    0.000858] alternatives: applying system-wide alternatives
+[    0.001838] Memory: 938068K/1048576K available (19136K kernel code, 6082K rwdata, 15464K rodata, 3584K init, 708K bss, 74720K reserved, 32768K cma-reserved)
+[    0.001962] devtmpfs: initialized
+[    0.002227] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.002237] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.002261] 2G module region forced by RANDOMIZE_MODULE_REGION_FULL
+[    0.002262] 0 pages in range for non-PLT usage
+[    0.002262] 512976 pages in range for PLT usage
+[    0.002497] DMI: not present or invalid.
+[    0.003044] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.003153] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.003156] audit: initializing netlink subsys (disabled)
+[    0.003216] audit: type=2000 audit(0.000:1): state=initialized audit_enabled=0 res=1
+[    0.003306] thermal_sys: Registered thermal governor 'step_wise'
+[    0.003307] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.003336] cpuidle: using governor menu
+[    0.003354] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.003384] ASID allocator initialised with 65536 entries
+[    0.003603] Serial: AMBA PL011 UART driver
+[    0.004504] 9000000.pl011: ttyAMA0 MMIO:0x0000000009000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.004518] printk: console [ttyAMA0] enabled
+[    0.026809] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.026809] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.026810] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.026810] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.026810] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.026810] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.026811] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.026811] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.027133] ACPI: Interpreter disabled.
+[    0.027397] iommu: Default domain type: Translated
+[    0.027398] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.027439] SCSI subsystem initialized
+[    0.027497] usbcore: registered new interface driver usbfs
+[    0.027501] usbcore: registered new interface driver hub
+[    0.027503] usbcore: registered new device driver usb
+[    0.027560] pps_core: LinuxPPS API ver. 1 registered
+[    0.027560] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.027562] PTP clock support registered
+[    0.027571] EDAC MC: Ver: 3.0.0
+[    0.027649] scmi_core: SCMI protocol bus registered
+[    0.027749] FPGA manager framework
+[    0.027874] vgaarb: loaded
+[    0.027945] clocksource: Switched to clocksource arch_sys_counter
+[    0.028990] pnp: PnP ACPI: disabled
+[    0.029003] NET: Registered PF_INET protocol family
+[    0.029024] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.029127] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.029129] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.029130] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.029138] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    0.029165] TCP: Hash tables configured (established 8192 bind 8192)
+[    0.029182] UDP hash table entries: 512 (order: 3, 32768 bytes, linear)
+[    0.029192] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.030164] RPC: Registered named UNIX socket transport module.
+[    0.030164] RPC: Registered udp transport module.
+[    0.030164] RPC: Registered tcp transport module.
+[    0.030164] RPC: Registered tcp-with-tls transport module.
+[    0.030164] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.030215] PCI: CLS 0 bytes, default 64
+[    0.030220] NET: Registered PF_INET6 protocol family
+[    0.032132] Segment Routing with IPv6
+[    0.032133] In-situ OAM (IOAM) with IPv6
+[    0.032186] Unpacking initramfs...
+[    0.036060] kvm [1]: HYP mode not available
+[    0.036751] Initialise system trusted keyrings
+[    0.036772] workingset: timestamp_bits=42 (anon: 37) max_order=18 bucket_order=0 (anon: 0)
+[    0.036798] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.036803] Key type nfs_keyring registered
+[    0.036820] NFS: Registering the id_resolver key type
+[    0.036821] Key type id_resolver registered
+[    0.036821] Key type id_legacy registered
+[    0.036822] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.036823] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.036852] Key type asymmetric registered
+[    0.036852] Asymmetric key parser 'x509' registered
+[    0.036857] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[    0.036857] io scheduler mq-deadline registered
+[    0.036858] io scheduler kyber registered
+[    0.036861] io scheduler bfq registered
+[    0.037709] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.037864] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.037932] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.037934] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.037937] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.037938] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.037943] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    0.037947] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.037956] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.037957] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.037957] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.037958] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.037958] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.037967] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    0.038039] pci 0000:00:01.0: [1b36:000d] type 00 class 0x0c0330 PCIe Root Complex Integrated Endpoint
+[    0.038071] pci 0000:00:01.0: BAR 0 [mem 0x00000000-0x00003fff 64bit]
+[    0.038080] pci 0000:00:01.0: enabling Extended Tags
+[    0.038187] pci 0000:00:01.0: BAR 0 [mem 0x8000000000-0x8000003fff 64bit]: assigned
+[    0.038194] pci_bus 0000:00: resource 4 [io  0x0000-0xffff]
+[    0.038194] pci_bus 0000:00: resource 5 [mem 0x10000000-0x3efeffff]
+[    0.038195] pci_bus 0000:00: resource 6 [mem 0x8000000000-0xffffffffff]
+[    0.038213] pci 0000:00:01.0: enabling device (0000 -> 0002)
+[    0.050414] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.050691] msm_serial: driver initialized
+[    0.050733] SuperH (H)SCI(F) driver initialized
+[    0.050750] STM32 USART driver initialized
+[    0.053402] loop: module loaded
+[    0.053502] megasas: 07.734.00.00-rc1
+[    0.053646] physmap-flash 0.flash: physmap platform flash device: [mem 0x00000000-0x03ffffff]
+[    0.053905] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.053907] Intel/Sharp Extended Query Table at 0x0031
+[    0.054128] Using buffer write method
+[    0.054134] physmap-flash 0.flash: physmap platform flash device: [mem 0x04000000-0x07ffffff]
+[    0.054359] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.054361] Intel/Sharp Extended Query Table at 0x0031
+[    0.054565] Using buffer write method
+[    0.054566] Concatenating MTD devices:
+[    0.054567] (0): "0.flash"
+[    0.054567] (1): "0.flash"
+[    0.054567] into device "0.flash"
+[    0.071744] Freeing initrd memory: 7084K
+[    0.072632] tun: Universal TUN/TAP device driver, 1.6
+[    0.072699] VFIO - User Level meta-driver version: 0.3
+[    0.073058] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    0.073060] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 1
+[    0.073119] xhci_hcd 0000:00:01.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    0.073226] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    0.073227] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 2
+[    0.073227] xhci_hcd 0000:00:01.0: Host supports USB 3.0 SuperSpeed
+[    0.073267] hub 1-0:1.0: USB hub found
+[    0.073272] hub 1-0:1.0: 4 ports detected
+[    0.073315] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    0.073336] hub 2-0:1.0: USB hub found
+[    0.073340] hub 2-0:1.0: 4 ports detected
+[    0.073444] usbcore: registered new interface driver usb-storage
+[    0.073754] rtc-pl031 9010000.pl031: registered as rtc0
+[    0.073757] rtc-pl031 9010000.pl031: setting system clock to 2026-11-29T10:18:15 UTC (1795947495)
+[    0.073837] i2c_dev: i2c /dev entries driver
+[    0.075125] usbcore: registered new interface driver usbhid
+[    0.075126] usbhid: USB HID core driver
+[    0.075458] armv8-pmu pmu: hw perfevents: failed to probe PMU!
+[    0.075988] NET: Registered PF_PACKET protocol family
+[    0.075996] Key type dns_resolver registered
+[    0.077762] registered taskstats version 1
+[    0.077771] Loading compiled-in X.509 certificates
+[    0.078354] Demotion targets for Node 0: null
+[    0.078451] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.078537] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    0.078749] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    0.078795] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    0.078800] clk: Disabling unused clocks
+[    0.078801] PM: genpd: Disabling unused power domains
+[    0.080270] Freeing unused kernel memory: 3584K
+[    0.081256] Checked W+X mappings: passed, no W+X pages found
+[    0.081258] Run /init as init process
+Waiting for wlan0
+[    0.082774] rtl8xxxu: loading out-of-tree module taints kernel.
+[    0.083014] usbcore: registered new interface driver rtl8xxxu
+[    0.337893] usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[    0.629092] usb 1-1: RTL8188CU rev A (TSMC) romver 0, 1T1R, TX queues 2, WiFi=1, BT=0, GPS=0, HI PA=0
+[    0.629094] usb 1-1: RTL8188CU MAC: 08:be:ac:0b:14:c4
+[    0.629095] usb 1-1: rtl8xxxu: Loading firmware rtlwifi/rtl8192cufw_TMSC.bin
+[    0.629158] usb 1-1: Firmware revision 88.2 (signature 0x88c1)
+Interface wlan0
+	ifindex 2
+	wdev 0x1
+	addr 08:be:ac:0b:14:c4
+	type managed
+	wiphy 0
+	txpower 0.00 dBm
+	multicast TXQ:
+		qsz-byt	qsz-pkt	flows	drops	marks	overlmt	hashcol	tx-bytes	tx-packets
+		0	0	0	0	0	0	0	0		0
+ieee80211n=0
+wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+wlan0: interface state COUNTRY_UPDATE->ENABLED
+wlan0: AP-ENABLED 
+[    2.155188] usb 1-1: rtl8xxxu_conf_tx: IEEE80211 queue 00 val 002f3232, acm 0, acm_ctrl 00
+[    2.155668] usb 1-1: rtl8xxxu_conf_tx: IEEE80211 queue 01 val 005e4332, acm 0, acm_ctrl 00
+[    2.156190] usb 1-1: rtl8xxxu_conf_tx: IEEE80211 queue 02 val 0000a446, acm 0, acm_ctrl 00
+[    2.156631] usb 1-1: rtl8xxxu_conf_tx: IEEE80211 queue 03 val 0000a496, acm 0, acm_ctrl 00
+[    2.171757] usb 1-1: rtl8xxxu_conf_tx: IEEE80211 queue 00 val 002f3213, acm 0, acm_ctrl 00
+[    2.172217] usb 1-1: rtl8xxxu_conf_tx: IEEE80211 queue 01 val 005e4313, acm 0, acm_ctrl 00
+[    2.172658] usb 1-1: rtl8xxxu_conf_tx: IEEE80211 queue 02 val 00006425, acm 0, acm_ctrl 00
+[    2.173099] usb 1-1: rtl8xxxu_conf_tx: IEEE80211 queue 03 val 0000a449, acm 0, acm_ctrl 00
+Nov 29 10:18:18 dnsmasq[98]: started, version 2.91 DNS disabled
+Nov 29 10:18:18 dnsmasq[98]: compile time options: IPv6 GNU-getopt no-DBus no-UBus no-i18n no-IDN DHCP DHCPv6 no-Lua TFTP no-conntrack ipset no-nftset auth no-DNSSEC loop-detect inotify dumpfile
+Nov 29 10:18:18 dnsmasq-dhcp[98]: DHCP, IP range 192.168.50.100 -- 192.168.50.150, lease time 1h
+Nov 29 10:18:18 dnsmasq-dhcp[98]: DHCP, sockets bound exclusively to interface wlan0
+WIFITEST READY
+~ # [6nNov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 available DHCP range: 192.168.50.100 -- 192.168.50.150
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 DHCPREQUEST(wlan0) 192.168.50.150 76:8f:b2:49:f2:fa 
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 tags: wlan0
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 DHCPACK(wlan0) 192.168.50.150 76:8f:b2:49:f2:fa 
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 requested options: 1:netmask, 121:classless-static-route, 3:router, 
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 requested options: 6:dns-server, 15:domain-name, 108:ipv6-only, 
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 requested options: 114, 119:domain-search, 162, 252, 95, 44:netbios-ns, 
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 requested options: 46:netbios-nodetype
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 next server: 192.168.50.1
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 sent size:  1 option: 53 message-type  5
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 sent size:  4 option: 54 server-identifier  192.168.50.1
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 sent size:  4 option: 51 lease-time  1h
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 sent size:  4 option: 58 T1  30m
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 sent size:  4 option: 59 T2  52m30s
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 sent size:  4 option:  1 netmask  255.255.255.0
+Nov 29 10:18:22 dnsmasq-dhcp[98]: 1537308549 sent size:  4 option: 28 broadcast  192.168.50.255
+wlan0: STA 76:8f:b2:49:f2:fa IEEE 802.11: authenticated
+wlan0: STA 76:8f:b2:49:f2:fa IEEE 802.11: associated (aid 1)
+wlan0: AP-STA-CONNECTED 76:8f:b2:49:f2:fa
+wlan0: STA 76:8f:b2:49:f2:fa RADIUS: starting accounting session 2F975B698BC01A95
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 available DHCP range: 192.168.50.100 -- 192.168.50.150
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 DHCPREQUEST(wlan0) 192.168.50.150 76:8f:b2:49:f2:fa 
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 tags: wlan0
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 DHCPACK(wlan0) 192.168.50.150 76:8f:b2:49:f2:fa 
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 requested options: 1:netmask, 121:classless-static-route, 3:router, 
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 requested options: 6:dns-server, 15:domain-name, 108:ipv6-only, 
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 requested options: 114, 119:domain-search, 162, 252, 95, 44:netbios-ns, 
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 requested options: 46:netbios-nodetype
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 next server: 192.168.50.1
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 sent size:  1 option: 53 message-type  5
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 sent size:  4 option: 54 server-identifier  192.168.50.1
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 sent size:  4 option: 51 lease-time  1h
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 sent size:  4 option: 58 T1  30m
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 sent size:  4 option: 59 T2  52m30s
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 sent size:  4 option:  1 netmask  255.255.255.0
+wlan0: AP-STA-DISCONNECTED 76:8f:b2:49:f2:fa
+wlan0: STA 76:8f:b2:49:f2:fa IEEE 802.11: authenticated
+wlan0: STA 76:8f:b2:49:f2:fa IEEE 802.11: associated (aid 1)
+wlan0: AP-STA-CONNECTED 76:8f:b2:49:f2:fa
+wlan0: STA 76:8f:b2:49:f2:fa RADIUS: starting accounting session 2FBDBF69EE5AA25F
+Nov 29 10:18:28 dnsmasq-dhcp[98]: 1537308550 sent size:  4 option: 28 broadcast  192.168.50.255
