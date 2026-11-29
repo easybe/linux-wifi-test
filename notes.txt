@@ -1,3 +1,31 @@
+2026-11-29 -- RTL8188CU on big-endian ppc64
+
+1. rtl8xxxu works on a big-endian CPU. With the RTL8188CU and an 802.11n
+   client, the ppc64 VM reaches the same throughput as the arm64 VM.
+2. The rate adaptation picks MCS 7 (65.0 MBit/s) in both directions on
+   both architectures. TCP retransmits are 0 in all runs.
+3. No warnings or errors from rtl8xxxu in the console logs.
+
+Driver at ecb8bf830e1d ("wifi: rtl8xxxu: Fix maximum number of stations
+in AP mode") on rtw-next. The ppc64 VM is a pseries machine with a POWER9
+CPU, emulated by QEMU. The arm64 VM runs with HVF.
+
+Throughput in Mbit/s, iperf3 receiver side, 30 s per run, 802.11n. Each
+round runs both architectures in a row.
+
+    Arch   Direction   Round 1  Round 2  Round 3  Mean
+    arm64  Mac to VM      47.4     47.6     47.7  47.6
+    ppc64  Mac to VM      47.6     47.6     47.4  47.5
+    arm64  VM to Mac      27.7     28.1     27.8  27.9
+    ppc64  VM to Mac      28.2     27.9     25.5  27.2
+
+The logs are in results/2026-11-29-ppc64/.
+
+The lower VM to Mac throughput of ppc64 in round 3 is a single run.
+It does not change conclusion 1.
+
+---
+
 2026-11-29 -- Parts of the gen1 rate ID fix
 
 1. Passing the rate adaptive ID with H2C_SET_RATE_MASK brings the whole
