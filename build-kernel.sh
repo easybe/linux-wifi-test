@@ -1,28 +1,36 @@
 #!/bin/sh
-# Builds the arm64 kernel in the build container and copies it to out/Image.
+# Builds the kernel in the build container and copies it to out/ARCH/.
 # Also builds the driver modules with build-driver.sh.
+# ARCH selects the architecture, see arch.sh.
 # Run setup.sh first.
 
 set -eu
 
 cd "$(dirname "$0")"
-mkdir -p out
+. ./arch.sh
+mkdir -p "$OUT"
 
-docker exec -i rtl8xxxu-build sh -eu <<'SCRIPT'
+docker exec -i -e KERNEL_ARCH="$KERNEL_ARCH" \
+    -e CROSS_COMPILE="$CROSS_COMPILE" -e BUILD_DIR="$BUILD_DIR" \
+    -e DEFCONFIG="$KERNEL_DEFCONFIG" -e TARGET="$KERNEL_TARGET" \
+    -e FILE="$KERNEL_FILE" -e IMAGE="/work/$KERNEL_IMAGE" \
+    rtl8xxxu-build sh -eu <<'SCRIPT'
 # Every make call uses the same CC. A different CC would change the config.
 mk() {
-    make -C /src/linux O=/build CC="ccache gcc" HOSTCC="ccache gcc" \
-        LOCALVERSION= "$@"
+    make -C /src/linux O="$BUILD_DIR" ARCH="$KERNEL_ARCH" \
+        CROSS_COMPILE="$CROSS_COMPILE" CC="ccache ${CROSS_COMPILE}gcc" \
+        HOSTCC="ccache gcc" LOCALVERSION= "$@"
 }
 
-mk defconfig
+mk "$DEFCONFIG"
 cd /src/linux
-scripts/kconfig/merge_config.sh -m -O /build /build/.config /work/kernel.config
+scripts/kconfig/merge_config.sh -m -O "$BUILD_DIR" "$BUILD_DIR/.config" \
+    /work/kernel.config
 mk olddefconfig
 
 # merge_config.sh only warns about options that did not stick.
 missing=$(grep -E '^(CONFIG_|# CONFIG_)' /work/kernel.config | while read -r line; do
-    grep -qxF "$line" /build/.config || echo "$line"
+    grep -qxF "$line" "$BUILD_DIR/.config" || echo "$line"
 done)
 if [ -n "$missing" ]; then
     echo "Options missing in .config:"
@@ -30,11 +38,11 @@ if [ -n "$missing" ]; then
     exit 1
 fi
 
-mk -j"$(nproc)" Image
-cp /build/arch/arm64/boot/Image /work/out/Image
+mk -j"$(nproc)" "$TARGET"
+cp "$BUILD_DIR/$FILE" "$IMAGE"
 ccache -s
 SCRIPT
 
-echo "Kernel: out/Image"
+echo "Kernel: $KERNEL_IMAGE"
 
 ./build-driver.sh

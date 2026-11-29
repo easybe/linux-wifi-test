@@ -32,8 +32,9 @@ until grep -q "WIFITEST READY" out/console.log 2>/dev/null; do
         exit 1
     fi
     i=$((i + 1))
-    if [ "$i" -gt 120 ]; then
-        echo "VM not ready after 120 s. See out/console.log."
+    # The emulated ppc64 VM needs much longer to boot than the arm64 VM.
+    if [ "$i" -gt 300 ]; then
+        echo "VM not ready after 300 s. See out/console.log."
         exit 1
     fi
     sleep 1

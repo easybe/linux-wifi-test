@@ -5,6 +5,12 @@
 
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
+# The Debian rootfs of ppc64 comes without the applet links of busybox.
+# Existing commands are kept.
+if [ ! -e /bin/mount ]; then
+    /bin/busybox --install -s
+fi
+
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev 2>/dev/null
@@ -79,14 +85,17 @@ dnsmasq --interface=wlan0 --bind-interfaces --port=0 --dhcp-authoritative \
 
 iperf3 -s -D || fail "iperf3 did not start"
 
-# Writes the station statistics to the second console once per second.
-# run-vm.sh logs that console to out/stations.log.
-if [ -e /dev/hvc0 ]; then
+# Writes the station statistics to the virtio console once per second.
+# run-vm.sh logs that console to out/stations.log and passes its name with
+# wifitest.stations.
+stations=$(sed -n 's/.*wifitest\.stations=\([a-z0-9]*\).*/\1/p' /proc/cmdline)
+stations=/dev/${stations:-hvc0}
+if [ -e "$stations" ]; then
     while :; do
         echo "time: $(date +%T)"
         iw dev wlan0 station dump
         sleep 1
-    done > /dev/hvc0 2>&1 &
+    done > "$stations" 2>&1 &
 fi
 
 echo "WIFITEST READY"

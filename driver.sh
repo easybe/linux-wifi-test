@@ -1,4 +1,5 @@
 # Driver settings, sourced by build-driver.sh and run-vm.sh.
+# Also sources arch.sh.
 #
 # DRIVER selects the driver under test:
 #
@@ -8,6 +9,8 @@
 # DRIVER_DIR is the driver's directory in the Linux tree.
 # DRIVER_MODULES lists the modules relative to DRIVER_DIR, in load order.
 # DRIVER_IDS is the source file with the driver's USB device table.
+
+. ./arch.sh
 
 DRIVER=${DRIVER:-rtl8xxxu}
 
@@ -31,4 +34,4 @@ esac
 # The archive from build-driver.sh. COMMIT selects the driver of another
 # Linux commit.
 COMMIT=${COMMIT:-}
-DRIVER_ARCHIVE=out/$DRIVER${COMMIT:+-$COMMIT}.cpio.gz
+DRIVER_ARCHIVE=$OUT/$DRIVER${COMMIT:+-$COMMIT}.cpio.gz

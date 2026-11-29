@@ -1,8 +1,9 @@
 #!/bin/sh
-# Boots out/Image in QEMU and passes the wifi adapter through to the VM.
-# The initrd is out/initramfs.cpio.gz with the driver archive appended.
-# The kernel unpacks both archives. DRIVER and COMMIT select the driver
-# archive, see driver.sh.
+# Boots the kernel in QEMU and passes the wifi adapter through to the VM.
+# ARCH selects the architecture, see arch.sh. The kernel and the initramfs
+# are in out/ARCH/. The initrd is the initramfs with the driver archive
+# appended. The kernel unpacks both archives. DRIVER and COMMIT select the
+# driver archive, see driver.sh.
 #
 # With HT=0, the AP runs without 802.11n, so clients connect as 802.11g
 # stations. TXOP sets the TXOP limit of the AP's best effort queue in
@@ -35,18 +36,18 @@ HT=${HT:-1}
 TXOP=${TXOP:-}
 
 rm -f out/console.log out/qemu.log out/qemu.pid out/stations.log
-cat out/initramfs.cpio.gz "$DRIVER_ARCHIVE" > out/initrd.cpio.gz
+cat "$OUT/initramfs.cpio.gz" "$DRIVER_ARCHIVE" > "$OUT/initrd.cpio.gz"
 
 qemu() {
-    qemu-system-aarch64 \
-        -M virt -accel hvf -cpu host -smp 2 -m 1G \
-        -kernel out/Image \
-        -initrd out/initrd.cpio.gz \
-        -append "console=ttyAMA0 rdinit=/init wifitest.ht=$HT${TXOP:+ wifitest.txop=$TXOP}" \
+    "$QEMU_SYSTEM" \
+        $QEMU_MACHINE -smp 2 -m 1G \
+        -kernel "$KERNEL_IMAGE" \
+        -initrd "$OUT/initrd.cpio.gz" \
+        -append "console=$CONSOLE rdinit=/init wifitest.stations=$STATIONS_CONSOLE wifitest.ht=$HT${TXOP:+ wifitest.txop=$TXOP}" \
         -nic none \
         -device qemu-xhci,id=xhci \
         -device usb-host,bus=xhci.0,vendorid="$USB_VENDOR",productid="$USB_PRODUCT" \
-        -device virtio-serial-device \
+        -device "$VIRTIO_SERIAL" \
         -chardev file,id=stations,path=out/stations.log \
         -device virtconsole,chardev=stations \
         -display none "$@"

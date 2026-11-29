@@ -2,8 +2,8 @@
 
 Tests the rtl8xxxu wifi driver with a USB wifi adapter. The rtlwifi
 driver rtl8192cu can be tested for comparison.
-The kernel runs in QEMU on an Apple Silicon Mac. The VM runs an AP with
-hostapd, a DHCP server with dnsmasq and an iperf3 server. The Mac joins the
+The kernel runs in QEMU on an Apple Silicon Mac, as an arm64 VM or as an
+emulated big-endian ppc64 VM. The VM runs an AP with hostapd, a DHCP server with dnsmasq and an iperf3 server. The Mac joins the
 AP with its own wifi interface and runs iperf3 in both directions.
 
 `run-vm.sh` picks the connected USB adapter that the driver under test
@@ -33,8 +33,9 @@ Build the kernel and the initramfs:
     ./build-kernel.sh
     ./build-rootfs.sh
 
-The kernel config is the arm64 defconfig plus `kernel.config`. The driver
-modules are in a separate archive. After a driver change, rebuild only the
+The kernel config is the defconfig of the architecture plus
+`kernel.config`. The kernel, the initramfs and the driver archives are in
+`out/ARCH/`. The driver modules are in a separate archive. After a driver change, rebuild only the
 modules:
 
     ./build-driver.sh
@@ -59,6 +60,17 @@ To test the driver of another commit, build it and pass the commit with
 
     ./build-driver.sh 7cd8495c0f16
     COMMIT=7cd8495c0f16 ./run-test.sh
+
+`ARCH` selects the architecture of the VM, `arm64` (default) or `ppc64`.
+Set it for the build and the test:
+
+    ARCH=ppc64 ./build-kernel.sh
+    ARCH=ppc64 ./build-rootfs.sh
+    ARCH=ppc64 ./run-test.sh
+
+The ppc64 VM tests the driver on a big-endian CPU. QEMU emulates it, so it
+is much slower than the arm64 VM. Its rootfs is Debian from the ports
+archive, as Alpine Linux has no big-endian PowerPC port.
 
 Set `HT=0` to run the AP without 802.11n. Clients then connect as 802.11g
 stations. Set `TXOP` to the TXOP limit of the AP's best effort queue in

@@ -2,7 +2,10 @@
 # Builds the kernel build image and starts the build container.
 # The build output and the ccache live in named volumes, so they survive
 # container restarts, container removal and image rebuilds.
-# Running it again is safe.
+# Running it again is safe. After a change of the image or the volumes,
+# remove the container first:
+#
+#     docker rm -f rtl8xxxu-build
 
 set -eu
 
@@ -15,6 +18,7 @@ LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
 docker build -t "$IMAGE" docker
 
 docker volume create rtl8xxxu-build >/dev/null
+docker volume create rtl8xxxu-build-ppc64 >/dev/null
 docker volume create rtl8xxxu-ccache >/dev/null
 
 state=$(docker inspect -f '{{.State.Status}}' "$CONTAINER" 2>/dev/null || true)
@@ -27,6 +31,7 @@ case "$state" in
             -v "$LINUX_SRC":/src/linux:ro \
             -v "$PWD":/work \
             -v rtl8xxxu-build:/build \
+            -v rtl8xxxu-build-ppc64:/build-ppc64 \
             -v rtl8xxxu-ccache:/ccache \
             "$IMAGE" sleep infinity >/dev/null
         echo "Started container $CONTAINER."

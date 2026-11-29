@@ -5,9 +5,9 @@
 # Run build-kernel.sh once before.
 #
 # DRIVER selects the driver, see driver.sh. Without arguments, it builds
-# the driver of the Linux working tree into out/DRIVER.cpio.gz. With a
-# commit, it builds the driver of that commit into
-# out/DRIVER-COMMIT.cpio.gz, e.g. to compare driver versions:
+# the driver of the Linux working tree into out/ARCH/DRIVER.cpio.gz. With
+# a commit, it builds the driver of that commit into
+# out/ARCH/DRIVER-COMMIT.cpio.gz, e.g. to compare driver versions:
 #
 #     ./build-driver.sh 7cd8495c0f16
 #     COMMIT=7cd8495c0f16 ./run-test.sh
@@ -18,17 +18,19 @@
 set -eu
 
 cd "$(dirname "$0")"
-mkdir -p out
-
 COMMIT=${1:-${COMMIT:-}}
 . ./driver.sh
+mkdir -p "$OUT"
 
 docker exec -i -e COMMIT="$COMMIT" -e ARCHIVE="/work/$DRIVER_ARCHIVE" \
     -e DIR="$DRIVER_DIR" -e MODULES="$DRIVER_MODULES" \
+    -e KERNEL_ARCH="$KERNEL_ARCH" -e CROSS_COMPILE="$CROSS_COMPILE" \
+    -e BUILD_DIR="$BUILD_DIR" \
     rtl8xxxu-build sh -eu <<'SCRIPT'
 mk() {
-    make -C /src/linux O=/build CC="ccache gcc" HOSTCC="ccache gcc" \
-        LOCALVERSION= -j"$(nproc)" "$@"
+    make -C /src/linux O="$BUILD_DIR" ARCH="$KERNEL_ARCH" \
+        CROSS_COMPILE="$CROSS_COMPILE" CC="ccache ${CROSS_COMPILE}gcc" \
+        HOSTCC="ccache gcc" LOCALVERSION= -j"$(nproc)" "$@"
 }
 
 staging=$(mktemp -d)
@@ -47,7 +49,7 @@ else
         targets="$targets $DIR/$m"
     done
     mk $targets
-    out=/build/$DIR
+    out=$BUILD_DIR/$DIR
 fi
 
 # init loads the modules in the order of lib/modules/load.
