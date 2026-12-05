@@ -6,19 +6,25 @@ sniffer VM can capture the frames. The VMs are started with run-vm.sh,
 which also reads its settings from the environment, e.g. DRIVER, COMMIT,
 HT, TXOP and ARCH.
 
-The results of each transfer are in out/:
+The tests run once for each mode of the driver under test. In AP mode, it
+runs the AP. In STA mode, it runs the client VM, and the AP uses the
+driver of the peer. Each mode starts its own VMs. The results of a mode
+are in out/test-MODE/:
 
 - iperf3-NAME.txt, the iperf3 output
-- rate-NAME.txt and rate-client-NAME.txt, the station statistics of the
-  AP and the client VM, see monitor-rate.sh
+- rate-ROLE-NAME.txt, the station statistics of the AP and the client
+  VM, see monitor-rate.sh
 - signal-NAME.txt, the signal at the sniffer, see sniff-signal.sh
+- capture.pcap, the frames the sniffer captured
 
-NAME is upload (client to AP) or download (AP to client).
+MODE is ap or sta. NAME is upload (client to AP) or download (AP to
+client).
 """
 
 import argparse
 import os
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -39,9 +45,6 @@ def pytest_addoption(parser):
     group = parser.getgroup("wifi")
     group.addoption("--client", choices=["vm", "mac"], default="vm",
                     help="client, a VM (default) or the Mac's wifi interface")
-    group.addoption("--dut", choices=["ap", "client"], default="ap",
-                    help="role of the driver under test, ap (default) or "
-                    "client, which needs a client VM")
     group.addoption("--sniffer", action=argparse.BooleanOptionalAction,
                     default=True,
                     help="start a sniffer VM, which writes "
@@ -122,17 +125,18 @@ class Transfer:
 class TestBed:
     """Starts and stops the VMs and runs commands on the client."""
 
-    def __init__(self, config):
+    def __init__(self, config, mode):
+        self.mode = mode
+        self.results = OUT / f"test-{mode}"
         self.client = config.getoption("client")
-        self.dut = config.getoption("dut")
+        # The role of the VM with the driver under test.
+        self.dut = "ap" if mode == "ap" else "client"
         self.sniffer = config.getoption("sniffer")
         self.duration = config.getoption("duration")
         self.wifi_if = config.getoption("wifi_if")
         self.roles = []
         self.seq = 0
         self.env = dict(os.environ, DUT=self.dut)
-        if self.dut == "client" and self.client != "vm":
-            raise pytest.UsageError("--dut=client needs a client VM")
 
     def console_send(self, role, text):
         """Send text to the console of a VM."""
@@ -191,6 +195,9 @@ class TestBed:
             except ProcessLookupError:
                 pass
             (OUT / role / "qemu.pid").unlink(missing_ok=True)
+        capture = OUT / "sniffer" / "capture.pcap"
+        if "sniffer" in pids and capture.exists():
+            shutil.copy(capture, self.results)
 
     def join_mac(self):
         """Join the AP with the Mac's wifi interface.
@@ -253,7 +260,7 @@ class TestBed:
         return names
 
     def iperf3(self, name, *args):
-        """Run iperf3 and write the results of the transfer to out/."""
+        """Run iperf3 and write the results of the transfer."""
         vm_roles = ["ap"] + (["client"] if self.client == "vm" else [])
         stations = {role: [self.stations_lines(role)] for role in vm_roles}
         start = int(time.time())
@@ -266,15 +273,14 @@ class TestBed:
         end = int(time.time())
         for role in vm_roles:
             stations[role].append(self.stations_lines(role))
-        (OUT / f"iperf3-{name}.txt").write_text(output)
+        (self.results / f"iperf3-{name}.txt").write_text(output)
 
         for role in vm_roles:
-            suffix = name if role == "ap" else f"client-{name}"
             rate = subprocess.run(
                 [ROOT / "monitor-rate.sh", "--since", str(stations[role][0])],
                 env=dict(os.environ, ROLE=role), capture_output=True,
                 text=True, check=True).stdout
-            (OUT / f"rate-{suffix}.txt").write_text(rate)
+            (self.results / f"rate-{role}-{name}.txt").write_text(rate)
         names = self.sniffer_names()
         sig = ""
         if self.sniffer:
@@ -282,15 +288,18 @@ class TestBed:
                 [ROOT / "sniff-signal.sh", "--between", str(start), str(end),
                  *names],
                 capture_output=True, text=True, check=True).stdout
-            (OUT / f"signal-{name}.txt").write_text(sig)
+            (self.results / f"signal-{name}.txt").write_text(sig)
         names = dict(reversed(n.split("=", 1)) for n in names)
         return Transfer(name, output, stations, start, end, names, sig)
 
 
-@pytest.fixture(scope="session")
-def testbed(pytestconfig):
-    """Start the VMs and join the AP. Stop the VMs at the end."""
-    bed = TestBed(pytestconfig)
+@pytest.fixture(scope="session", params=["ap", "sta"])
+def testbed(request, pytestconfig):
+    """Start the VMs of a mode and join the AP. Stop the VMs at the end."""
+    bed = TestBed(pytestconfig, request.param)
+    if bed.mode == "sta" and bed.client != "vm":
+        pytest.skip("STA mode needs a client VM")
+    bed.results.mkdir(parents=True, exist_ok=True)
     try:
         bed.start_vm("ap")
         # The sniffer starts before the client, so the capture includes the
@@ -313,7 +322,7 @@ def transfers(testbed, pytestconfig):
         "upload": testbed.iperf3("upload"),
         "download": testbed.iperf3("download", "-R"),
     }
-    pytestconfig.stash[TRANSFERS] = results
+    pytestconfig.stash.setdefault(TRANSFERS, {})[testbed.mode] = results
     return results
 
 
@@ -321,8 +330,8 @@ TRANSFERS = pytest.StashKey[dict]()
 
 
 def pytest_terminal_summary(terminalreporter, config):
-    results = config.stash.get(TRANSFERS, None)
-    if not results:
+    modes = config.stash.get(TRANSFERS, None)
+    if not modes:
         return
     client = config.getoption("client")
     labels = {
@@ -331,15 +340,18 @@ def pytest_terminal_summary(terminalreporter, config):
     }
     write = terminalreporter.write_line
     terminalreporter.section("wifi statistics")
-    for name, transfer in results.items():
-        mbits = transfer.receiver_mbits()
-        value = f"{mbits:.1f} Mbit/s" if mbits is not None else "no result"
-        write(f"{labels[name]}: {value} (out/iperf3-{name}.txt)")
-        for role in transfer.stations:
-            for line in station_summary(transfer, role):
-                write(f"    {line}")
-        for line in sniffer_summary(transfer):
-            write(f"    {line}")
+    for mode, results in modes.items():
+        write(f"{mode.upper()} mode (out/test-{mode}/)")
+        for name, transfer in results.items():
+            mbits = transfer.receiver_mbits()
+            value = (f"{mbits:.1f} Mbit/s" if mbits is not None
+                     else "no result")
+            write(f"    {labels[name]}: {value}")
+            for role in transfer.stations:
+                for line in station_summary(transfer, role):
+                    write(f"        {line}")
+            for line in sniffer_summary(transfer):
+                write(f"        {line}")
 
 
 def label(name):

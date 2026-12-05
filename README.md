@@ -10,10 +10,9 @@ Mac's own wifi interface. A sniffer VM can capture the frames on the AP's
 channel.
 
 All VMs run the same kernel and initramfs. The kernel parameter
-`wifitest.role` selects the role. Each VM gets its own USB adapter. By
-default, the AP VM uses the driver under test. With a client VM, the driver
-under test can also be the client. Its peer and the sniffer VM use
-ath9k_htc with an AR9271 adapter each.
+`wifitest.role` selects the role. Each VM gets its own USB adapter. The
+driver under test runs either the AP or the client. Its peer and the
+sniffer VM use ath9k_htc with an AR9271 adapter each.
 
 `run-vm.sh` picks the connected USB adapter that the driver of the VM
 supports, based on the driver's device table. If the peer and the sniffer
@@ -64,35 +63,36 @@ Run the tests:
 
     uv run pytest
 
-The tests start the VMs, join the AP and run iperf3 in both directions.
-They check the throughput and the signal that the driver under test
-reports. pytest prints the throughput, the signal, the TX power and the bitrates at the end. The iperf3 results are
-in `out/iperf3-upload.txt` and `out/iperf3-download.txt`. The AP's station
-statistics of each transfer are in `out/rate-upload.txt` and
-`out/rate-download.txt`. They include the
-signal received from the station and the TX power of the AP. The TX power
-is the limit mac80211 passes to the driver, not a measured value.
+The tests run once in AP mode and once in STA mode. In AP mode, the
+driver under test runs the AP. In STA mode, it runs the client and the AP
+uses ath9k_htc. Each mode starts the AP, the client and the sniffer VM,
+joins the AP and runs iperf3 in both directions. The tests check the
+throughput and the signal that the driver under test reports. pytest
+prints the throughput, the signal, the TX power and the bitrates at the
+end. To run one mode only, e.g. STA mode:
+
+    uv run pytest -k sta
+
+The results of each mode are in `out/test-MODE/`, with MODE `ap` or `sta`:
+
+- `iperf3-upload.txt` and `iperf3-download.txt`, the iperf3 output
+- `rate-ROLE-upload.txt` and `rate-ROLE-download.txt`, the station
+  statistics of the AP and the client VM. They include the signal received
+  from the station and the TX power. The TX power is the limit mac80211
+  passes to the driver, not a measured value.
+- `signal-upload.txt` and `signal-download.txt`, the signal of the AP and
+  the client at the sniffer
+- `capture.pcap`, the frames the sniffer captured. Open it with Wireshark.
+
 The logs of each VM are in `out/ROLE/`, e.g. the AP's console in
-`out/ap/console.log`.
-
-The client VM's station statistics are in `out/rate-client-upload.txt`
-and `out/rate-client-download.txt`. `--client=mac` uses the Mac's wifi
-interface instead of a client VM. The tests also start a sniffer VM, which
-writes the frames to `out/sniffer/capture.pcap`. `SNAPLEN` sets the bytes
-captured per frame, 256 by default. Open the capture with Wireshark.
-`--no-sniffer` runs the tests without the sniffer VM.
-
-The signal of the AP and the client at the sniffer is in
-`out/signal-upload.txt` and
-`out/signal-download.txt`. To show the signal of the whole capture, run:
+`out/ap/console.log`. `SNAPLEN` sets the bytes captured per frame, 256 by
+default. To show the signal of the whole capture of the last sniffer VM,
+run:
 
     ./sniff-signal.sh
 
-`--dut=client` makes the driver under test the client and runs the AP
-with ath9k_htc:
-
-    uv run pytest --dut=client
-
+`--no-sniffer` runs the tests without the sniffer VM. `--client=mac` uses
+the Mac's wifi interface instead of a client VM. It skips STA mode.
 `--duration` sets the seconds per iperf3 run, 30 by default. See
 `uv run pytest --help` for all options.
 
