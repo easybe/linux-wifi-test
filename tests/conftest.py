@@ -321,6 +321,8 @@ class TestBed:
         self.roles.append("ap")
         if sniffer:
             wait_vm("sniffer")
+            # The sniffer VM keeps the channel of the previous mode.
+            self.run_check("sniffer", f"iw dev wlan0 set channel {CHANNEL} HT20")
         wait_vm("ap")
         launch_vm("client", self.env)
         self.roles.append("client")
