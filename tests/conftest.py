@@ -45,6 +45,8 @@ SERVER = "192.168.50.1"
 CLIENT = "192.168.50.2"
 # The channel in rootfs/hostapd.conf.
 CHANNEL = 6
+# The results of the transfers by mode, see transfers().
+TRANSFERS = pytest.StashKey[dict]()
 
 
 def pytest_addoption(parser):
@@ -104,16 +106,10 @@ class Transfer:
     # right after the transfer, because the VMs of the next mode overwrite
     # stations.log.
     stations: dict
-    start: int
-    end: int
     # Names of the MAC addresses, e.g. ap and client.
     names: dict
     # Output of sniff-signal.sh, empty without a sniffer.
     sniffed: str = ""
-
-    def samples(self, role):
-        """Return the station samples of a role during the transfer."""
-        return self.stations[role]
 
     def receiver_mbits(self):
         return receiver_mbits(self.iperf3)
@@ -404,7 +400,7 @@ class TestBed:
                 capture_output=True, text=True, check=True).stdout
             (self.results / f"signal-{name}.txt").write_text(sig)
         names = dict(reversed(n.split("=", 1)) for n in names)
-        return Transfer(name, output, stations, start, end, names, sig)
+        return Transfer(name, output, stations, names, sig)
 
 
 @pytest.fixture(scope="session")
@@ -448,9 +444,6 @@ def transfers(testbed, pytestconfig):
     return results
 
 
-TRANSFERS = pytest.StashKey[dict]()
-
-
 def check_throughput(transfer):
     """Check that iperf3 transferred data."""
     mbits = transfer.receiver_mbits()
@@ -484,7 +477,7 @@ def check_signal(transfer, role):
     keeps the signal of the last frame of a station, so iw then shows
     0 dBm in the station statistics.
     """
-    samples = [s for s in transfer.samples(role) if s.signal is not None]
+    samples = [s for s in transfer.stations[role] if s.signal is not None]
     assert samples, f"no station statistics from the {role} VM"
     zero = [f"{s.time} {s.station}" for s in samples if s.signal == 0]
     assert not zero, (f"{len(zero)} of {len(samples)} samples report 0 dBm: "
@@ -559,7 +552,7 @@ def station_summary(transfer, role):
     test_signal_is_never_zero reports them.
     """
     by_station = {}
-    for s in transfer.samples(role):
+    for s in transfer.stations[role]:
         by_station.setdefault(s.station, []).append(s)
     lines = []
     for station, samples in by_station.items():
