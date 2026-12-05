@@ -5,8 +5,8 @@ driver rtl8192cu can be tested for comparison.
 The kernel runs in QEMU on an Apple Silicon Mac, as an arm64 VM or as an
 emulated big-endian ppc64 VM. The AP VM runs an AP with hostapd, a DHCP
 server with dnsmasq and an iperf3 server. The client joins the AP and runs
-iperf3 in both directions. The client is either the Mac's own wifi
-interface or a client VM. A sniffer VM can capture the frames on the AP's
+iperf3 in both directions. The client is a client VM by default, or the
+Mac's own wifi interface. A sniffer VM can capture the frames on the AP's
 channel.
 
 All VMs run the same kernel and initramfs. The kernel parameter
@@ -75,14 +75,14 @@ is the limit mac80211 passes to the driver, not a measured value.
 The logs of each VM are in `out/ROLE/`, e.g. the AP's console in
 `out/ap/console.log`.
 
-`--client=vm` runs the tests with a client VM instead of the Mac. Its
-station statistics are in `out/rate-client-upload.txt` and
-`out/rate-client-download.txt`. `--sniffer` also starts a sniffer VM, which
+The client VM's station statistics are in `out/rate-client-upload.txt`
+and `out/rate-client-download.txt`. `--client=mac` uses the Mac's wifi
+interface instead of a client VM. `--sniffer` also starts a sniffer VM, which
 writes the frames to `out/sniffer/capture.pcap`. `SNAPLEN` sets the bytes
 captured per frame, 256 by default. Open the capture with Wireshark. To run
 all three VMs:
 
-    uv run pytest --client=vm --sniffer
+    uv run pytest --sniffer
 
 With the sniffer, the signal of the AP and the client at the sniffer is in
 `out/signal-upload.txt` and
@@ -93,7 +93,7 @@ With the sniffer, the signal of the AP and the client at the sniffer is in
 `--dut=client` makes the driver under test the client and runs the AP
 with ath9k_htc:
 
-    uv run pytest --client=vm --dut=client --sniffer
+    uv run pytest --dut=client --sniffer
 
 `--duration` sets the seconds per iperf3 run, 30 by default. See
 `uv run pytest --help` for all options.

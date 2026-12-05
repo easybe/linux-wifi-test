@@ -1,7 +1,7 @@
 """Test bed for the wifi tests.
 
 Starts the AP VM, joins its AP with a client and runs iperf3 in both
-directions. The client is the Mac's wifi interface or a client VM. A
+directions. The client is a client VM or the Mac's wifi interface. A
 sniffer VM can capture the frames. The VMs are started with run-vm.sh,
 which also reads its settings from the environment, e.g. DRIVER, COMMIT,
 HT, TXOP and ARCH.
@@ -36,11 +36,11 @@ SERVER = "192.168.50.1"
 
 def pytest_addoption(parser):
     group = parser.getgroup("wifi")
-    group.addoption("--client", choices=["mac", "vm"], default="mac",
-                    help="client, the Mac's wifi interface (default) or a VM")
+    group.addoption("--client", choices=["vm", "mac"], default="vm",
+                    help="client, a VM (default) or the Mac's wifi interface")
     group.addoption("--dut", choices=["ap", "client"], default="ap",
                     help="role of the driver under test, ap (default) or "
-                    "client, which needs --client=vm")
+                    "client, which needs a client VM")
     group.addoption("--sniffer", action="store_true",
                     help="start a sniffer VM, which writes "
                     "out/sniffer/capture.pcap")
@@ -130,7 +130,7 @@ class TestBed:
         self.seq = 0
         self.env = dict(os.environ, DUT=self.dut)
         if self.dut == "client" and self.client != "vm":
-            raise pytest.UsageError("--dut=client needs --client=vm")
+            raise pytest.UsageError("--dut=client needs a client VM")
 
     def console_send(self, role, text):
         """Send text to the console of a VM."""
