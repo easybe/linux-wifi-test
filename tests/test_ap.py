@@ -14,11 +14,13 @@ pytestmark = pytest.mark.parametrize("testbed", ["ap"], indirect=True)
 
 @pytest.mark.parametrize("name", ["upload", "download"])
 def test_throughput(transfers, name):
+    """Transfer data with iperf3 in one direction."""
     check_throughput(transfers[name])
 
 
 @pytest.mark.parametrize("name", ["upload", "download"])
 def test_signal_is_never_zero(transfers, name):
+    """Check the signal of the peer reported by the driver under test."""
     check_signal(transfers[name], "ap")
 
 

@@ -24,6 +24,7 @@ client).
 
 import argparse
 import base64
+import datetime
 import os
 import re
 import signal
@@ -35,6 +36,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from report import Result, write_report
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
@@ -493,6 +495,7 @@ def check_throughput(transfer):
     """Check that iperf3 transferred data."""
     mbits = transfer.receiver_mbits()
     assert mbits is not None, f"no iperf3 result for {transfer.name}"
+    print(f"Throughput: {mbits:.1f} Mbit/s")
     assert mbits > 0
 
 
@@ -510,29 +513,59 @@ def check_signal(transfer, role):
                       f"{', '.join(zero)}")
 
 
+# The results of the tests and the first docstring line of each test
+# function, for the report.
+RESULTS = {}
+DOCS = {}
+START = datetime.datetime.now()
+
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        doc = item.function.__doc__ or ""
+        DOCS[item.originalname] = doc.strip().split("\n")[0]
+
+
+def pytest_runtest_logreport(report):
+    RESULTS.setdefault(report.nodeid, Result(report.nodeid)).add(report)
+
+
 def pytest_terminal_summary(terminalreporter, config):
+    lines = statistics(config)
+    if lines:
+        terminalreporter.section("wifi statistics")
+        for line in lines:
+            terminalreporter.write_line(line)
+    if RESULTS:
+        path = OUT / "report.md"
+        write_report(path, config, RESULTS.values(), DOCS, lines, OUT, START)
+        terminalreporter.write_line(f"Test report: {path.relative_to(ROOT)}")
+
+
+def statistics(config):
+    """Return the lines of the wifi statistics of the run."""
     modes = config.stash.get(TRANSFERS, None)
     if not modes:
-        return
+        return []
     client = config.getoption("client")
     labels = {
         "upload": "Mac to VM" if client == "mac" else "Client to AP",
         "download": "VM to Mac" if client == "mac" else "AP to client",
     }
-    write = terminalreporter.write_line
-    terminalreporter.section("wifi statistics")
+    lines = []
     for mode, results in modes.items():
-        write(f"{mode.upper()} mode (out/test-{mode}/)")
+        lines.append(f"{mode.upper()} mode (out/test-{mode}/)")
         for name, transfer in results.items():
             mbits = transfer.receiver_mbits()
             value = (f"{mbits:.1f} Mbit/s" if mbits is not None
                      else "no result")
-            write(f"    {labels[name]}: {value}")
+            lines.append(f"    {labels[name]}: {value}")
             for role in transfer.stations:
                 for line in station_summary(transfer, role):
-                    write(f"        {line}")
+                    lines.append(f"        {line}")
             for line in sniffer_summary(transfer):
-                write(f"        {line}")
+                lines.append(f"        {line}")
+    return lines
 
 
 def label(name):
