@@ -30,6 +30,7 @@ import re
 import signal
 import socket
 import subprocess
+import sys
 import time
 from collections import Counter
 from dataclasses import dataclass
@@ -39,6 +40,7 @@ import pytest
 from report import Result, write_report
 
 ROOT = Path(__file__).resolve().parent.parent
+MACOS = sys.platform == "darwin"
 OUT = ROOT / "out"
 SSID = "rtl8xxxu-test"
 SERVER = "192.168.50.1"
@@ -170,16 +172,17 @@ def wait_vm(role):
 def stop_vms(roles):
     """Stop the VMs.
 
-    QEMU 10.2 on macOS often crashed when it exited, in libusb, called by
-    the exit notifier of usb-host. The adapter then sometimes dropped off
-    the bus until it was plugged in again. So QEMU is killed with SIGKILL,
-    which skips the exit notifiers.
+    The VMs run /stop, which unloads the driver modules, so the drivers
+    can reset the adapters. Then QEMU is stopped.
 
-    Before that, the VMs run /stop, which unloads the driver modules, so
-    the drivers can reset the adapters. ath9k_htc VMs skip it. When
-    ath9k_htc unloads, it reboots the firmware of the AR9271, which then
-    enumerates again while QEMU still holds it. The firmware is rebooted
-    from the host instead, after QEMU is gone.
+    macOS needs two workarounds. QEMU 10.2 on macOS often crashed when it
+    exited, in libusb, called by the exit notifier of usb-host. The
+    adapter then sometimes dropped off the bus until it was plugged in
+    again. So QEMU is killed with SIGKILL, which skips the exit notifiers.
+    Also, ath9k_htc VMs skip /stop. When ath9k_htc unloads, it reboots the
+    firmware of the AR9271, which then enumerates again while QEMU still
+    holds it. On macOS, this failed. The firmware is rebooted from the
+    host instead, after QEMU is gone.
     """
     pids = {}
     for role in roles:
@@ -188,7 +191,7 @@ def stop_vms(roles):
             pids[role] = int(pidfile.read_text())
     unloading = []
     for role in pids:
-        if vm_driver(role) != "ath9k_htc":
+        if not MACOS or vm_driver(role) != "ath9k_htc":
             try:
                 console_send(role, "/stop\n")
                 unloading.append(role)
@@ -200,11 +203,11 @@ def stop_vms(roles):
                and time.monotonic() < deadline):
             time.sleep(0.2)
     for role, pid in pids.items():
-        kill(pid, signal.SIGKILL)
+        kill(pid, signal.SIGKILL if MACOS else signal.SIGTERM)
         while alive(pid):
             time.sleep(0.1)
         (OUT / role / "qemu.pid").unlink(missing_ok=True)
-        if vm_driver(role) == "ath9k_htc":
+        if MACOS and vm_driver(role) == "ath9k_htc":
             reboot_adapter(role)
 
 

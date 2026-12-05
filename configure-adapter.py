@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Set the USB configuration of a wifi adapter before QEMU takes it.
 
+Only needed on macOS. Linux configures each USB device itself, and
+ath9k_htc in the VM reboots the firmware of the AR9271 on its own.
+
 macOS leaves a USB device unconfigured if no macOS driver matches it, e.g.
 an AR9271. QEMU's usb-host device does not set the configuration of a
 device with only one configuration. It then claims no interface, and all

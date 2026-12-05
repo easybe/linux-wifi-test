@@ -106,7 +106,12 @@ if [ -z "${USB_VENDOR:-}" ] || [ -z "${USB_PRODUCT:-}" ]; then
 $ids
 EOF
 fi
-./configure-adapter.py "$USB_VENDOR" "$USB_PRODUCT" ${USB_PORT:+"$USB_PORT"}
+MACOS=
+[ "$(uname -s)" = Darwin ] && MACOS=1
+# See configure-adapter.py.
+if [ -n "$MACOS" ]; then
+    ./configure-adapter.py "$USB_VENDOR" "$USB_PRODUCT" ${USB_PORT:+"$USB_PORT"}
+fi
 usb=vendorid=$USB_VENDOR,productid=$USB_PRODUCT
 # libusb numbers the first bus 0 on macOS. QEMU takes 0 as any bus.
 if [ "${USB_BUS:-0}" != 0 ]; then
@@ -128,11 +133,11 @@ for other in ap client sniffer; do
     fi
 done
 
-# The tests reboot the firmware of an AR9271 when they stop its VM. After
-# an interrupted run, the firmware still runs. Reboot it if the last VM
-# with this adapter loaded it and the file rebooted is missing. See
-# configure-adapter.py.
-if [ "$DRIVER" = ath9k_htc ]; then
+# On macOS, the tests reboot the firmware of an AR9271 when they stop its
+# VM. After an interrupted run, the firmware still runs. Reboot it if the
+# last VM with this adapter loaded it and the file rebooted is missing.
+# See configure-adapter.py and stop_vms() in tests/conftest.py.
+if [ -n "$MACOS" ] && [ "$DRIVER" = ath9k_htc ]; then
     for log in $(ls -t out/*/console.log 2>/dev/null); do
         dir=${log%/console.log}
         [ "$(cat "$dir/usb" 2>/dev/null)" = "$usb" ] || continue

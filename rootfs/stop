@@ -1,9 +1,9 @@
 #!/bin/sh
 # Unloads the driver modules, so the driver can reset the adapter. The
-# tests run it on the console of the VMs before they kill QEMU. It prints
+# tests run it on the console of the VMs before they stop QEMU. It prints
 # "WIFITEST STOPPED" when done.
 #
-# The tests do not run it in ath9k_htc VMs. See stop_vms() in
+# On macOS, the tests do not run it in ath9k_htc VMs. See stop_vms() in
 # tests/conftest.py.
 
 modules=
