@@ -32,6 +32,9 @@ RUN apt-get update \
         debian-ports-archive-keyring mmdebstrap \
     && rm -rf /var/lib/apt/lists/*
 
+# The shell of busybox-static runs its own applets before the commands in
+# PATH, e.g. its ping instead of the one of iputils-ping. The shell of
+# busybox does not.
 RUN case $ARCH in \
     ppc64) \
         set -- \
@@ -45,7 +48,7 @@ RUN case $ARCH in \
         ;; \
     esac \
     && mmdebstrap --variant=extract --architectures="$ARCH" \
-        --include=busybox-static,hostapd,iperf3,iproute2,iputils-ping,iw,kmod,tcpdump,usb.ids,wireless-regdb,wpasupplicant \
+        --include=busybox,hostapd,iperf3,iproute2,iputils-ping,iw,kmod,tcpdump,usb.ids,wireless-regdb,wpasupplicant \
         "$@"
 
 # /lib is a directory, as the driver archive of build-driver.sh has one.
