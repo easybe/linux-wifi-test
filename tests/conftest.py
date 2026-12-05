@@ -16,6 +16,7 @@ out/test-MODE/:
 - rate-ROLE-NAME.txt, the station statistics of the AP and the client
   VM, see monitor-rate.sh
 - signal-NAME.txt, the signal at the sniffer, see sniff-signal.sh
+- console-ROLE.log, the console log of the AP and the client VM
 
 MODE is ap or sta. NAME is upload (client to AP) or download (AP to
 client).
@@ -474,6 +475,27 @@ def transfers(testbed, pytestconfig):
 
 
 TRANSFERS = pytest.StashKey[dict]()
+
+
+def check_throughput(transfer):
+    """Check that iperf3 transferred data."""
+    mbits = transfer.receiver_mbits()
+    assert mbits is not None, f"no iperf3 result for {transfer.name}"
+    assert mbits > 0
+
+
+def check_signal(transfer, role):
+    """Check that the driver under test reports a signal for each station.
+
+    rtl8xxxu can report a signal of 0 dBm for received frames. mac80211
+    keeps the signal of the last frame of a station, so iw then shows
+    0 dBm in the station statistics.
+    """
+    samples = [s for s in transfer.samples(role) if s.signal is not None]
+    assert samples, f"no station statistics from the {role} VM"
+    zero = [f"{s.time} {s.station}" for s in samples if s.signal == 0]
+    assert not zero, (f"{len(zero)} of {len(samples)} samples report 0 dBm: "
+                      f"{', '.join(zero)}")
 
 
 def pytest_terminal_summary(terminalreporter, config):

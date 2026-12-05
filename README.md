@@ -66,22 +66,25 @@ Run the tests:
 The tests run once in AP mode and once in STA mode. In AP mode, the
 driver under test runs the AP. In STA mode, it runs the client and the AP
 uses ath9k_htc. Each mode starts the AP and the client VM, joins the AP
-and runs iperf3 in both directions. The sniffer VM runs for both modes. The tests check the
-throughput and the signal that the driver under test reports. In AP
-mode, the AP also runs on channel 13 once, and the client joins it. pytest
-prints the throughput, the signal, the TX power and the bitrates at the
-end. To run one mode only, e.g. STA mode:
+and runs iperf3 in both directions. The sniffer VM runs for both modes.
+The tests check the throughput and the signal that the driver under test
+reports. pytest prints the throughput, the signal, the TX power and the
+bitrates at the end.
 
-    uv run pytest -k sta
+The tests of AP mode are in `tests/test_ap.py`. They also run the AP on
+channel 13 once, and the client joins it. The tests of STA mode are in
+`tests/test_sta.py`. To run one mode only, e.g. STA mode:
 
-In STA mode, the station tests in `tests/test_station.py` also restart
-the AP with other settings and join it again. They cover WPA and WPA2
-with CCMP and TKIP, a Unicode SSID, the channels 1, 6, 11, 12 and 13, and
-802.11b, g and n. They check the ping round-trip time from the AP, the throughput, the
+    uv run pytest tests/test_sta.py
+
+The STA tests in `tests/test_sta.py` also restart the AP with other
+settings and join it again. They cover WPA and WPA2 with CCMP and TKIP, a
+Unicode SSID, the channels 1, 6, 11, 12 and 13, and 802.11b, g and n.
+They check the ping round-trip time from the AP, the throughput, the
 channel and the TX power. They are the same as the station tests of the
 smart-garden-gateway-public repository. To run only them:
 
-    uv run pytest tests/test_station.py
+    uv run pytest tests/test_sta.py -k test_sta_
 
 The results of each mode are in `out/test-MODE/`, with MODE `ap` or `sta`:
 

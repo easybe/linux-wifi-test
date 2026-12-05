@@ -1,15 +1,23 @@
-"""Station tests of the driver under test.
+"""STA mode tests of the driver under test.
 
-The driver under test runs the client VM, which joins the AP of the peer
-in various configurations. The tests are the same as the station tests of
-the smart-garden-gateway-public repository, labgrid/tests/wifi/.
+The driver under test runs the client VM, which joins the AP of the peer.
+The STA tests join it in various configurations. They are the same as
+the station tests of the smart-garden-gateway-public repository,
+labgrid/tests/wifi/.
 """
 
 import re
 from dataclasses import dataclass
 
 import pytest
-from conftest import CLIENT, SERVER, SSID, receiver_mbits
+from conftest import (
+    CLIENT,
+    SERVER,
+    SSID,
+    check_signal,
+    check_throughput,
+    receiver_mbits,
+)
 
 pytestmark = pytest.mark.parametrize("testbed", ["sta"], indirect=True)
 
@@ -30,7 +38,7 @@ COUNTRY = "CH"
 # The channels and 802.11 modes that the client joins.
 CHANNELS = [1, 6, 11, 12, 13]
 MODES = ["b", "g", "n"]
-# The TX power that iw reports in station mode. It is the limit of the
+# The TX power that iw reports in STA mode. It is the limit of the
 # country.
 TX_POWER = 20.0
 
@@ -108,7 +116,7 @@ def wpa_config(ssid):
 
 
 @dataclass
-class StationAP:
+class APConfig:
     testbed: object
     ssid: str
     security: str
@@ -144,7 +152,7 @@ def ap_mode():
 
 
 @pytest.fixture
-def station_ap(request, testbed, ap_ssid, ap_channel, ap_mode):
+def sta_ap(request, testbed, ap_ssid, ap_channel, ap_mode):
     """Restart the AP with a configuration and join it with the client.
 
     The parameter is a key of SECURITY.
@@ -153,7 +161,7 @@ def station_ap(request, testbed, ap_ssid, ap_channel, ap_mode):
     testbed.configure(
         hostapd_config(ap_ssid, security, ap_channel, ap_mode),
         wpa_config(ap_ssid), ap_channel)
-    return StationAP(testbed, ap_ssid, security, ap_channel, ap_mode)
+    return APConfig(testbed, ap_ssid, security, ap_channel, ap_mode)
 
 
 @dataclass
@@ -201,30 +209,39 @@ def iperf3_mbits(testbed, reverse):
     return mbits
 
 
+@pytest.mark.parametrize("name", ["upload", "download"])
+def test_throughput(transfers, name):
+    check_throughput(transfers[name])
 
-@pytest.mark.parametrize("station_ap", list(SECURITY), indirect=True)
-def test_station(testbed, station_ap):
+
+@pytest.mark.parametrize("name", ["upload", "download"])
+def test_signal_is_never_zero(transfers, name):
+    check_signal(transfers[name], "client")
+
+
+@pytest.mark.parametrize("sta_ap", list(SECURITY), indirect=True)
+def test_sta_security(testbed, sta_ap):
     """Join the AP with each cipher and send traffic both ways.
 
     With TKIP, hostapd reported Michael MIC failures in frames sent by
     rtl8xxxu. Two of them within 60 s make it lock the client out for 60 s.
     """
     stats = ping(testbed)
-    assert not station_ap.mic_failures(), "\n".join(station_ap.mic_failures())
+    assert not sta_ap.mic_failures(), "\n".join(sta_ap.mic_failures())
     check_ping(stats)
 
     from_client = iperf3_mbits(testbed, reverse=False)
     to_client = iperf3_mbits(testbed, reverse=True)
-    print(f"Throughput with {station_ap.security}: {from_client:.1f} Mbit/s "
+    print(f"Throughput with {sta_ap.security}: {from_client:.1f} Mbit/s "
           f"from the client, {to_client:.1f} Mbit/s to the client")
-    assert not station_ap.mic_failures(), "\n".join(station_ap.mic_failures())
+    assert not sta_ap.mic_failures(), "\n".join(sta_ap.mic_failures())
     assert from_client > MIN_THROUGHPUT
     assert to_client > MIN_THROUGHPUT
 
 
-@pytest.mark.parametrize("station_ap", ["wpa2-ccmp"], indirect=True)
+@pytest.mark.parametrize("sta_ap", ["wpa2-ccmp"], indirect=True)
 @pytest.mark.parametrize("ap_ssid", [UNICODE_SSID], ids=["unicode"])
-def test_station_unicode_ssid(testbed, station_ap):
+def test_sta_unicode_ssid(testbed, sta_ap):
     """Join an AP with a Unicode SSID."""
     output = testbed.run_check("client", "iw dev wlan0 link")
     ssids = [line.strip().removeprefix("SSID: ")
@@ -234,10 +251,10 @@ def test_station_unicode_ssid(testbed, station_ap):
     check_ping(ping(testbed))
 
 
-@pytest.mark.parametrize("station_ap", ["wpa2-ccmp"], indirect=True)
+@pytest.mark.parametrize("sta_ap", ["wpa2-ccmp"], indirect=True)
 @pytest.mark.parametrize("ap_channel", CHANNELS, ids=lambda c: f"ch{c}")
 @pytest.mark.parametrize("ap_mode", MODES, ids=lambda m: f"802.11{m}")
-def test_station_channel(testbed, station_ap):
+def test_sta_channel(testbed, sta_ap):
     """Join an AP on the given channel and in the given 802.11 mode.
 
     Checks the channel and the TX power that iw reports, and the
@@ -245,7 +262,7 @@ def test_station_channel(testbed, station_ap):
     """
     info = testbed.run_check("client", "iw dev wlan0 info")
     print(info)
-    channel = station_ap.channel
+    channel = sta_ap.channel
     frequency = 2407 + 5 * channel
     assert f"channel {channel} ({frequency} MHz)" in info
     assert f"txpower {TX_POWER:.2f} dBm" in info
