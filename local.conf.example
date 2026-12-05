@@ -3,7 +3,7 @@
 # git. The form VAR=${VAR:-value} lets the environment override a setting.
 
 # The Linux source tree, mounted read-only into the build container.
-LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
+LINUX_SRC=${LINUX_SRC:-$HOME/src/linux}
 
 # The other settings name the USB adapter of each VM.
 #

@@ -51,7 +51,7 @@ if [ -f local.conf ]; then
     . ./local.conf
 fi
 
-LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
+LINUX_SRC=${LINUX_SRC:-$HOME/src/linux}
 ROLE=${ROLE:-ap}
 DUT=${DUT:-ap}
 

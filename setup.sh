@@ -18,7 +18,7 @@ CONTAINER=rtl8xxxu-build
 if [ -f local.conf ]; then
     . ./local.conf
 fi
-LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
+LINUX_SRC=${LINUX_SRC:-$HOME/src/linux}
 
 # Docker creates a missing bind mount source as an empty directory.
 if [ ! -f "$LINUX_SRC/Makefile" ]; then
