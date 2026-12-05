@@ -9,8 +9,7 @@ sniffer use ath9k_htc with an AR9271 adapter each.
 ## Requirements
 
 - Linux source in `/Volumes/src/linux`. Set `LINUX_SRC` for another path.
-- Docker, QEMU, `iperf3` and `uv`. On Linux also `tcpdump` and
-  `qemu-user-binfmt`.
+- Docker, QEMU and `uv`. On Linux also `tcpdump` and `qemu-user-binfmt`.
 - On Linux, read and write access to the USB adapters, and the drivers of
   the adapters blacklisted on the host.
 

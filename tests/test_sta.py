@@ -13,7 +13,6 @@ import pytest
 from conftest import (
     CLIENT,
     SERVER,
-    SSID,
     check_adapter,
     check_signal,
     check_throughput,
@@ -33,6 +32,8 @@ MAX_PING_MDEV = 7.0
 # The throughput required in each direction, in Mbit/s.
 MIN_THROUGHPUT = 4
 
+# The SSID in rootfs/hostapd.conf.
+SSID = "rtl8xxxu-test"
 PASSPHRASE = "rtl8xxxu-test"
 # The country in rootfs/hostapd.conf. It allows channels 12 and 13.
 COUNTRY = "CH"

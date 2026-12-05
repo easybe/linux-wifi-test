@@ -172,8 +172,6 @@ def write_report(directory, config, results, docs, statistics, out, start):
          "the kernel's own"),
         ("Kernel", kernel),
         ("Architecture", os.environ.get("ARCH", "arm64")),
-        ("Client", "Mac" if config.getoption("client") == "mac"
-         else "client VM"),
         ("802.11n", "off" if os.environ.get("HT") == "0" else "on"),
         ("TXOP limit", os.environ.get("TXOP") or "0"),
         ("Seconds per iperf3 run", str(config.getoption("duration"))),

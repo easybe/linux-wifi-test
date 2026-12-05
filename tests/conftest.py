@@ -1,8 +1,7 @@
 """Test bed for the wifi tests.
 
-Starts the AP VM, joins its AP with a client and runs iperf3 in both
-directions. The client is a client VM or the Mac's wifi interface. A
-sniffer VM can capture the frames. The VMs are started with run-vm.sh,
+Starts the AP VM, joins its AP with the client VM and runs iperf3 in both
+directions. A sniffer VM can capture the frames. The VMs are started with run-vm.sh,
 which also reads its settings from the environment, e.g. DRIVER, COMMIT,
 HT, TXOP and ARCH.
 
@@ -42,7 +41,6 @@ from report import Result, write_report
 ROOT = Path(__file__).resolve().parent.parent
 MACOS = sys.platform == "darwin"
 OUT = ROOT / "out"
-SSID = "rtl8xxxu-test"
 SERVER = "192.168.50.1"
 CLIENT = "192.168.50.2"
 # The channel in rootfs/hostapd.conf.
@@ -51,21 +49,12 @@ CHANNEL = 6
 
 def pytest_addoption(parser):
     group = parser.getgroup("wifi")
-    group.addoption("--client", choices=["vm", "mac"], default="vm",
-                    help="client, a VM (default) or the Mac's wifi interface")
     group.addoption("--sniffer", action=argparse.BooleanOptionalAction,
                     default=True,
                     help="start a sniffer VM, which writes "
                     "out/sniffer/capture.pcap, on by default")
     group.addoption("--duration", type=int, default=10,
                     help="seconds per iperf3 run, 10 by default")
-    group.addoption("--wifi-if", default="en0",
-                    help="wifi interface of the Mac, en0 by default")
-
-
-def pytest_configure(config):
-    if config.getoption("client") == "mac" and not MACOS:
-        raise pytest.UsageError("--client=mac needs a Mac")
 
 
 @dataclass
@@ -265,12 +254,10 @@ class TestBed:
     def __init__(self, config, mode):
         self.mode = mode
         self.results = OUT / f"test-{mode}"
-        self.client = config.getoption("client")
         # The role of the VM with the driver under test.
         self.dut = "ap" if mode == "ap" else "client"
         self.sniffer = config.getoption("sniffer")
         self.duration = config.getoption("duration")
-        self.wifi_if = config.getoption("wifi_if")
         self.roles = []
         self.seq = 0
         # The active configuration, see configure().
@@ -289,12 +276,9 @@ class TestBed:
         if sniffer:
             wait_vm("sniffer")
         wait_vm("ap")
-        if self.client == "mac":
-            self.join_mac()
-        else:
-            launch_vm("client", self.env)
-            self.roles.append("client")
-            wait_vm("client")
+        launch_vm("client", self.env)
+        self.roles.append("client")
+        wait_vm("client")
 
     def stop_vms(self):
         """Stop the VMs of the mode and keep their console logs.
@@ -309,23 +293,6 @@ class TestBed:
             if log.exists():
                 (self.results / f"console-{role}.log").write_bytes(
                     log.read_bytes())
-
-    def join_mac(self):
-        """Join the AP with the Mac's wifi interface.
-
-        The join fails while the Mac has not yet seen the AP in a scan.
-        networksetup exits with 0 even then, so the loop checks the address.
-        """
-        for _ in range(20):
-            addr = subprocess.run(["ipconfig", "getifaddr", self.wifi_if],
-                                  capture_output=True, text=True,
-                                  check=False).stdout.strip()
-            if addr.startswith("192.168.50."):
-                return
-            subprocess.run(["networksetup", "-setairportnetwork",
-                            self.wifi_if, SSID], check=False)
-            time.sleep(3)
-        pytest.fail(f"No address from {SSID} on {self.wifi_if}")
 
     def run(self, role, command, timeout=60):
         """Run a shell command on the console of a VM.
@@ -405,29 +372,16 @@ class TestBed:
 
     def sniffer_names(self):
         """Return the NAME=MAC arguments of sniff-signal.sh."""
-        names = [f"ap={self.vm_mac('ap')}"]
-        if self.client == "vm":
-            names.append(f"client={self.vm_mac('client')}")
-        else:
-            out = subprocess.run(["ifconfig", self.wifi_if],
-                                 capture_output=True, text=True,
-                                 check=False).stdout
-            if m := re.search(r"ether (\S+)", out):
-                names.append(f"mac={m.group(1)}")
-        return names
+        return [f"{role}={self.vm_mac(role)}" for role in ("ap", "client")]
 
     def iperf3(self, name, *args):
         """Run iperf3 and write the results of the transfer."""
-        vm_roles = ["ap"] + (["client"] if self.client == "vm" else [])
+        vm_roles = ["ap", "client"]
         first = {role: self.stations_lines(role) for role in vm_roles}
         start = int(time.time())
-        command = ["iperf3", "-c", SERVER, "-t", str(self.duration), *args]
-        if self.client == "mac":
-            output = subprocess.run(command, capture_output=True, text=True,
-                                    check=False).stdout
-        else:
-            _, output = self.run("client", " ".join(command),
-                                 self.duration + 60)
+        command = " ".join(["iperf3", "-c", SERVER, "-t", str(self.duration),
+                            *args])
+        _, output = self.run("client", command, self.duration + 60)
         end = int(time.time())
         stations = {}
         for role in vm_roles:
@@ -474,8 +428,6 @@ def sniffer_vm(pytestconfig):
 def testbed(request, pytestconfig, sniffer_vm):
     """Start the VMs of a mode and join the AP. Stop the VMs at the end."""
     bed = TestBed(pytestconfig, request.param)
-    if bed.mode == "sta" and bed.client != "vm":
-        pytest.skip("STA mode needs a client VM")
     bed.results.mkdir(parents=True, exist_ok=True)
     try:
         bed.start_vms(sniffer_vm)
@@ -573,11 +525,7 @@ def statistics(config):
     modes = config.stash.get(TRANSFERS, None)
     if not modes:
         return []
-    client = config.getoption("client")
-    labels = {
-        "upload": "Mac to VM" if client == "mac" else "Client to AP",
-        "download": "VM to Mac" if client == "mac" else "AP to client",
-    }
+    labels = {"upload": "Client to AP", "download": "AP to client"}
     lines = []
     for mode, results in modes.items():
         lines.append(f"{mode.upper()} mode (out/test-{mode}/)")
@@ -596,7 +544,7 @@ def statistics(config):
 
 def label(name):
     """Return the name of a role or station as printed in the summary."""
-    return {"ap": "AP", "mac": "Mac"}.get(name, name)
+    return {"ap": "AP"}.get(name, name)
 
 
 def most_common(values):
