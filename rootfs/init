@@ -4,7 +4,8 @@
 #
 # - ap, starts an AP on wlan0 with the address 192.168.50.1 and an iperf3
 #   server
-# - client, joins the AP with a static address and starts an iperf3 server
+# - client, prepares joining the AP with a static address and starts an
+#   iperf3 server. The tests join with /sta-join.
 # - sniffer, captures the frames on the AP's channel with tcpdump
 #
 # When done, it prints "WIFITEST READY" on the console.
@@ -118,7 +119,6 @@ network={
 EOC
     # The tests restore this configuration after they changed it.
     cp /tmp/wpa.conf /tmp/wpa.conf.default
-    /sta-join || fail "cannot join the AP"
 }
 
 # Captures on the AP's channel with control frames, such as ACKs and

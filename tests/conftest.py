@@ -311,11 +311,11 @@ class TestBed:
         self.env = dict(os.environ, DUT=self.dut)
 
     def start_vms(self, sniffer):
-        """Start the VMs of the mode and join the AP.
+        """Start the VMs of the mode.
 
-        The AP boots while the sniffer VM of the session boots. The
-        sniffer is ready before the client joins, so the capture includes
-        the join.
+        The AP boots while the sniffer VM of the session boots. The client
+        does not join the AP yet, see configure(). So the tests that do not
+        need a connection still run when the join fails.
         """
         launch_vm("ap", self.env)
         self.roles.append("ap")
@@ -326,7 +326,6 @@ class TestBed:
         output = self.run_check(
             "ap", "sed -n 's/^channel=//p' /tmp/hostapd.conf.default")
         self.channel = int(output.strip())
-        self.config = (None, None, self.channel)
         if sniffer:
             # The sniffer VM keeps the channel of the previous mode.
             self.run_check("sniffer",
@@ -484,7 +483,7 @@ def sniffer_vm(pytestconfig):
 
 @pytest.fixture(scope="session", params=["ap", "sta"])
 def testbed(request, pytestconfig, sniffer_vm):
-    """Start the VMs of a mode and join the AP. Stop the VMs at the end."""
+    """Start the VMs of a mode. Stop them at the end."""
     bed = TestBed(pytestconfig, request.param)
     bed.results.mkdir(parents=True, exist_ok=True)
     try:
@@ -496,7 +495,10 @@ def testbed(request, pytestconfig, sniffer_vm):
 
 @pytest.fixture(scope="session")
 def transfers(testbed, pytestconfig):
-    """Run iperf3 in both directions once and return the results."""
+    """Join the AP and run iperf3 in both directions once.
+
+    Returns the results.
+    """
     testbed.configure()
     results = {
         "upload": testbed.iperf3("upload"),

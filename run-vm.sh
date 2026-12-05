@@ -8,7 +8,8 @@
 #
 # - ap (default), runs the AP with the address 192.168.50.1 and an iperf3
 #   server
-# - client, joins the AP with the address 192.168.50.2
+# - client, has the address 192.168.50.2. To join the AP, run /sta-join on
+#   its console.
 # - sniffer, captures the frames on the AP's channel
 #
 # All roles use the same kernel and initramfs. DUT selects the role of the
