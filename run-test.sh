@@ -1,7 +1,8 @@
 #!/bin/sh
 # Starts the AP VM, joins its AP with a client and runs iperf3 in both
 # directions. The results are in out/iperf3-*.txt. The station statistics
-# of the AP during the transfers are in out/rate-*.txt.
+# of the AP during the transfers are in out/rate-*.txt, those of a client
+# VM in out/rate-client-*.txt. They include the signal and the TX power.
 #
 # CLIENT selects the client:
 #
@@ -12,7 +13,8 @@
 # DUT=client needs CLIENT=vm, see run-vm.sh.
 #
 # With SNIFFER=1, a sniffer VM captures the frames of the test to
-# out/sniffer/capture.pcap.
+# out/sniffer/capture.pcap. The signal of the AP and the client at the
+# sniffer is in out/signal-*.txt, see sniff-signal.sh.
 
 set -eu
 
@@ -158,6 +160,10 @@ run_iperf3() {
     name=$1
     shift
     start=$(wc -l < out/ap/stations.log)
+    if [ "$CLIENT" = vm ]; then
+        client_start=$(wc -l < out/client/stations.log)
+    fi
+    start_time=$(date +%s)
     case $CLIENT in
     mac)
         iperf3 -c "$SERVER" -t "$DURATION" "$@" | tee "out/iperf3-$name.txt"
@@ -169,9 +175,36 @@ run_iperf3() {
         cat "out/iperf3-$name.txt"
         ;;
     esac
-    echo "Station statistics:"
+    end_time=$(date +%s)
+    echo "Station statistics of the AP:"
     ./monitor-rate.sh --since "$start" | tee "out/rate-$name.txt"
+    if [ "$CLIENT" = vm ]; then
+        echo "Station statistics of the client:"
+        ROLE=client ./monitor-rate.sh --since "$client_start" \
+            | tee "out/rate-client-$name.txt"
+    fi
+    if [ "$SNIFFER" = 1 ]; then
+        echo "Signal at the sniffer:"
+        ./sniff-signal.sh --between "$start_time" "$end_time" $names \
+            | tee "out/signal-$name.txt"
+    fi
 }
+
+# Prints the MAC address of wlan0 that init printed on the console of a VM.
+vm_mac() {
+    tr -d '\r' < "out/$1/console.log" | awk '$1 == "addr" { print $2; exit }'
+}
+
+# Names the AP and the client in the output of sniff-signal.sh.
+names="ap=$(vm_mac ap)"
+case $CLIENT in
+mac)
+    names="$names mac=$(ifconfig "$WIFI_IF" | awk '$1 == "ether" { print $2 }')"
+    ;;
+vm)
+    names="$names client=$(vm_mac client)"
+    ;;
+esac
 
 echo "iperf3 $sent"
 run_iperf3 upload

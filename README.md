@@ -61,16 +61,26 @@ Run the test:
 
 The results are in `out/iperf3-upload.txt` and `out/iperf3-download.txt`.
 The test also prints the AP's station statistics of each transfer and writes
-them to `out/rate-upload.txt` and `out/rate-download.txt`.
+them to `out/rate-upload.txt` and `out/rate-download.txt`. They include the
+signal received from the station and the TX power of the AP. The TX power
+is the limit mac80211 passes to the driver, not a measured value.
 The logs of each VM are in `out/ROLE/`, e.g. the AP's console in
 `out/ap/console.log`.
 
-`CLIENT=vm` runs the test with a client VM instead of the Mac. `SNIFFER=1`
-also starts a sniffer VM, which writes the frames to
-`out/sniffer/capture.pcap`. `SNAPLEN` sets the bytes captured per frame,
-256 by default. Open the capture with Wireshark. To run all three VMs:
+`CLIENT=vm` runs the test with a client VM instead of the Mac. Its station
+statistics are in `out/rate-client-upload.txt` and
+`out/rate-client-download.txt`. `SNIFFER=1` also starts a sniffer VM, which
+writes the frames to `out/sniffer/capture.pcap`. `SNAPLEN` sets the bytes
+captured per frame, 256 by default. Open the capture with Wireshark. To run
+all three VMs:
 
     CLIENT=vm SNIFFER=1 ./run-test.sh
+
+With the sniffer, the test also prints the signal of the AP and the client
+at the sniffer and writes it to `out/signal-upload.txt` and
+`out/signal-download.txt`. To show the signal of the whole capture, run:
+
+    ./sniff-signal.sh
 
 `DUT=client` makes the driver under test the client and runs the AP with
 ath9k_htc:

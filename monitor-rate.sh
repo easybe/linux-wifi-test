@@ -1,6 +1,8 @@
 #!/bin/sh
 # Follows the station statistics of the running VM and prints one line per
-# station and second. The retries and failed counts are per second.
+# station and second. The signal is the power of the frames received
+# from the station. The TX power is the limit of the VM's own interface.
+# The retries and failed counts are per second.
 # ROLE selects the VM, ap (default) or client.
 #
 # With --since, it prints the samples after the given line of
@@ -21,8 +23,10 @@ else
     tail -n +1 -F "$STATIONS" 2>/dev/null
 fi | awk '
     BEGIN {
-        printf "%-8s  %-17s  %8s  %-20s  %-26s  %7s  %6s\n", "time", "station",
-            "signal", "tx bitrate", "rx bitrate", "retries", "failed"
+        printf "%-8s  %-17s  %8s  %9s  %-20s  %-26s  %7s  %6s\n", "time",
+            "station", "signal", "tx power", "tx bitrate", "rx bitrate",
+            "retries", "failed"
+        txpower = "-"
         fflush()
     }
     function flush() {
@@ -35,8 +39,8 @@ fi | awk '
         } else {
             dr = df = "-"
         }
-        printf "%-8s  %-17s  %8s  %-20s  %-26s  %7s  %6s\n",
-            t, sta, signal, tx, rx, dr, df
+        printf "%-8s  %-17s  %8s  %9s  %-20s  %-26s  %7s  %6s\n",
+            t, sta, signal, txpower, tx, rx, dr, df
         fflush()
         last_retries[sta] = retries
         last_failed[sta] = failed
@@ -45,6 +49,7 @@ fi | awk '
     # Skips the lines before the first complete sample.
     !started && !/^time:/ { next }
     /^time:/ { flush(); t = $2; started = 1 }
+    /^txpower:/ { txpower = NF > 1 ? $2 " " $3 : "-" }
     /^Station/ { flush(); sta = $2 }
     /^\tsignal:/ { signal = $2 " dBm" }
     /^\ttx bitrate:/ { sub(/^\ttx bitrate:[ \t]*/, ""); tx = $0 }

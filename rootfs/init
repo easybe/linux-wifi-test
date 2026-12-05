@@ -180,14 +180,16 @@ esac
 if [ "$role" != sniffer ]; then
     iperf3 -s -D || fail "iperf3 did not start"
 
-    # Writes the station statistics to the virtio console once per second.
-    # run-vm.sh logs that console to stations.log and passes its name with
-    # wifitest.stations.
+    # Writes the TX power of wlan0 and the station statistics to the virtio
+    # console once per second. The TX power is the limit mac80211 passes to
+    # the driver, not a value measured by the chip. run-vm.sh logs that
+    # console to stations.log and passes its name with wifitest.stations.
     stations=$(param stations)
     stations=/dev/${stations:-hvc0}
     if [ -e "$stations" ]; then
         while :; do
             echo "time: $(date +%T)"
+            echo "txpower: $(iw dev wlan0 info | sed -n 's/^\ttxpower //p')"
             iw dev wlan0 station dump
             sleep 1
         done > "$stations" 2>&1 &
