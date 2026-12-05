@@ -139,9 +139,19 @@ def console_log(role):
 
 
 def launch_vm(role, env):
-    """Start the VM of a role in the background."""
+    """Start the VM of a role in the background.
+
+    run-vm.sh returns before QEMU writes qemu.pid. stop_vms() needs the
+    file to stop the VM, so this waits for it.
+    """
     subprocess.run([ROOT / "run-vm.sh", "--background"], cwd=ROOT,
                    env=dict(env, ROLE=role), check=True)
+    pidfile = OUT / role / "qemu.pid"
+    deadline = time.monotonic() + 10
+    while not (pidfile.exists() and pidfile.read_text().strip()):
+        if time.monotonic() > deadline:
+            pytest.fail(f"{role} VM did not start. See out/{role}/qemu.log.")
+        time.sleep(0.1)
 
 
 def wait_vm(role):
