@@ -1,0 +1,22 @@
+#!/bin/sh
+# Starts hostapd with /tmp/hostapd.conf and waits until the AP is up. It
+# stops a running hostapd first. The log is in /tmp/hostapd.log. The
+# tests run it to change the configuration of the AP.
+
+killall hostapd 2>/dev/null
+while pidof hostapd > /dev/null; do
+    sleep 0.2
+done
+
+hostapd -t /tmp/hostapd.conf > /tmp/hostapd.log 2>&1 &
+pid=$!
+i=0
+until grep -q AP-ENABLED /tmp/hostapd.log; do
+    i=$((i + 1))
+    if [ "$i" -gt 30 ] || ! kill -0 "$pid" 2>/dev/null; then
+        cat /tmp/hostapd.log
+        echo "hostapd did not start"
+        exit 1
+    fi
+    sleep 1
+done

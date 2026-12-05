@@ -60,6 +60,9 @@ until [ -e /sys/class/net/wlan0 ]; do
 done
 iw dev wlan0 info
 
+# Channels 12 and 13 need a country that allows them.
+iw reg set "$(hostapd_conf country_code)"
+
 start_ap() {
     ip link set wlan0 up
     ip addr add 192.168.50.1/24 dev wlan0
@@ -84,15 +87,10 @@ start_ap() {
     echo 'func rtl8xxxu_conf_tx +p' > /sys/kernel/debug/dynamic_debug/control \
         2>/dev/null
 
-    hostapd /tmp/hostapd.conf > /tmp/hostapd.log 2>&1 &
-    tail -f /tmp/hostapd.log &
-
-    i=0
-    until grep -q AP-ENABLED /tmp/hostapd.log; do
-        i=$((i + 1))
-        [ "$i" -gt 30 ] && fail "hostapd did not start"
-        sleep 1
-    done
+    # The tests restore this configuration after they changed it.
+    cp /tmp/hostapd.conf /tmp/hostapd.conf.default
+    /hostapd-start || fail "hostapd did not start"
+    cat /tmp/hostapd.log
     dmesg | grep conf_tx
 
     # No router and no DNS server, so the Mac keeps its default route.
@@ -105,27 +103,21 @@ start_ap() {
         || fail "dnsmasq did not start"
 }
 
-# The AP has no security, so iw connects without wpa_supplicant. The
-# static address is outside the DHCP range of the AP.
+# The AP has no security by default. The static address is outside the
+# DHCP range of the AP.
 start_client() {
     ip link set wlan0 up
-    ssid=$(hostapd_conf ssid)
-    i=0
-    until iw dev wlan0 link | grep -q '^Connected'; do
-        i=$((i + 1))
-        [ "$i" -gt 30 ] && fail "cannot join $ssid"
-        timeout 10 iw dev wlan0 connect -w "$ssid"
-        sleep 1
-    done
-    iw dev wlan0 link
     ip addr add 192.168.50.2/24 dev wlan0
-
-    i=0
-    until ping -c 1 -W 1 192.168.50.1 > /dev/null; do
-        i=$((i + 1))
-        [ "$i" -gt 30 ] && fail "AP does not answer ping"
-        sleep 1
-    done
+    cat > /tmp/wpa.conf <<EOC
+ctrl_interface=/run/wpa_supplicant
+network={
+    ssid="$(hostapd_conf ssid)"
+    key_mgmt=NONE
+}
+EOC
+    # The tests restore this configuration after they changed it.
+    cp /tmp/wpa.conf /tmp/wpa.conf.default
+    /sta-join || fail "cannot join the AP"
 }
 
 # Captures on the AP's channel with control frames, such as ACKs and

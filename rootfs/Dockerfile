@@ -3,12 +3,13 @@
 FROM alpine:3.22 AS rootfs
 
 RUN apk add --no-cache \
-        dnsmasq hostapd iperf3 iproute2 iw linux-firmware-ath9k_htc \
-        linux-firmware-rtlwifi tcpdump wireless-regdb
+        dnsmasq hostapd iperf3 iproute2 iputils-ping iw \
+        linux-firmware-ath9k_htc linux-firmware-rtlwifi tcpdump \
+        wireless-regdb wpa_supplicant
 
-COPY init stop /
+COPY init stop hostapd-start sta-join /
 COPY hostapd.conf /etc/hostapd/hostapd.conf
-RUN chmod 755 /init /stop
+RUN chmod 755 /init /stop /hostapd-start /sta-join
 
 FROM alpine:3.22 AS pack
 

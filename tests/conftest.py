@@ -22,6 +22,7 @@ client).
 """
 
 import argparse
+import base64
 import os
 import re
 import signal
@@ -38,6 +39,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 SSID = "rtl8xxxu-test"
 SERVER = "192.168.50.1"
+CLIENT = "192.168.50.2"
+# The channel in rootfs/hostapd.conf.
+CHANNEL = 6
 
 
 def pytest_addoption(parser):
@@ -113,12 +117,16 @@ class Transfer:
         return self.stations[role]
 
     def receiver_mbits(self):
-        """Return the throughput on the receiver side in Mbit/s."""
-        m = re.search(r"([\d.]+) ([KMG]?)bits/sec\s+receiver", self.iperf3)
-        if not m:
-            return None
-        scale = {"K": 1e-3, "": 1e-6, "M": 1, "G": 1e3}[m.group(2)]
-        return float(m.group(1)) * scale
+        return receiver_mbits(self.iperf3)
+
+
+def receiver_mbits(output):
+    """Return the throughput on the receiver side of iperf3 in Mbit/s."""
+    m = re.search(r"([\d.]+) ([KMG]?)bits/sec\s+receiver", output)
+    if not m:
+        return None
+    scale = {"K": 1e-3, "": 1e-6, "M": 1, "G": 1e3}[m.group(2)]
+    return float(m.group(1)) * scale
 
 
 def console_send(role, text):
@@ -187,7 +195,7 @@ def stop_vms(roles):
 
 
 class TestBed:
-    """Starts and stops the VMs of a mode and runs commands on the client."""
+    """Starts and stops the VMs of a mode and runs commands on them."""
 
     def __init__(self, config, mode):
         self.mode = mode
@@ -200,6 +208,8 @@ class TestBed:
         self.wifi_if = config.getoption("wifi_if")
         self.roles = []
         self.seq = 0
+        # The active configuration, see configure().
+        self.config = (None, None, CHANNEL)
         self.env = dict(os.environ, DUT=self.dut)
 
     def start_vms(self, sniffer):
@@ -241,25 +251,69 @@ class TestBed:
             time.sleep(3)
         pytest.fail(f"No address from {SSID} on {self.wifi_if}")
 
-    def client_run(self, command, timeout):
-        """Run a shell command on the console of the client VM.
+    def run(self, role, command, timeout=60):
+        """Run a shell command on the console of a VM.
 
-        Returns the output. The markers are built from a variable, so the
-        echoed command line does not match them.
+        Returns the exit status and the output. The markers are built from
+        a variable, so the echoed command line does not match them. Kernel
+        messages on the console may show up in the output.
         """
         self.seq += 1
         seq = self.seq
-        console_send("client", f'm=WIFITEST; echo "$m BEGIN {seq}"; '
-                          f'{command}; echo "$m END {seq}"\n')
+        console_send(role, f'm=WIFITEST; echo "$m BEGIN {seq}"; {command}; '
+                     f'echo "$m END {seq} $?"\n')
         deadline = time.monotonic() + timeout
         pattern = re.compile(rf"^WIFITEST BEGIN {seq}\n(.*?)"
-                             rf"^WIFITEST END {seq}$", re.MULTILINE | re.DOTALL)
+                             rf"^WIFITEST END {seq} (\d+)$",
+                             re.MULTILINE | re.DOTALL)
         while time.monotonic() < deadline:
-            if m := pattern.search(console_log("client")):
-                return m.group(1)
-            time.sleep(1)
-        pytest.fail("No result from the client VM. See "
-                    "out/client/console.log.")
+            if m := pattern.search(console_log(role)):
+                return int(m.group(2)), m.group(1)
+            time.sleep(0.2)
+        pytest.fail(f"No result from the {role} VM after {timeout} s. See "
+                    f"out/{role}/console.log.")
+
+    def run_check(self, role, command, timeout=60):
+        """Run a shell command on a VM and fail if it fails."""
+        status, output = self.run(role, command, timeout)
+        if status != 0:
+            pytest.fail(f"{command} on the {role} VM failed with exit "
+                        f"status {status}:\n{output}")
+        return output
+
+    def write_file(self, role, path, text):
+        """Write a file on a VM.
+
+        The content is sent in base64, so it may contain any character.
+        """
+        data = base64.b64encode(text.encode()).decode()
+        self.run_check(role, f"echo {data} | base64 -d > {path}")
+
+    def configure(self, hostapd=None, wpa=None, channel=CHANNEL):
+        """Restart the AP with a configuration and join it with the client.
+
+        hostapd and wpa are the content of the configuration files of
+        hostapd and wpa_supplicant. Without them, the configuration of init
+        is restored. The sniffer follows the channel. Nothing is done if
+        the configuration is already active.
+        """
+        config = (hostapd, wpa, channel)
+        if config == self.config:
+            return
+        self.config = None
+        if hostapd is None:
+            self.run_check("ap", "cp /tmp/hostapd.conf.default /tmp/hostapd.conf")
+        else:
+            self.write_file("ap", "/tmp/hostapd.conf", hostapd)
+        self.run_check("ap", "/hostapd-start")
+        if self.sniffer:
+            self.run_check("sniffer", f"iw dev wlan0 set channel {channel} HT20")
+        if wpa is None:
+            self.run_check("client", "cp /tmp/wpa.conf.default /tmp/wpa.conf")
+        else:
+            self.write_file("client", "/tmp/wpa.conf", wpa)
+        self.run_check("client", "/sta-join", timeout=120)
+        self.config = config
 
     def stations_lines(self, role):
         path = OUT / role / "stations.log"
@@ -294,7 +348,8 @@ class TestBed:
             output = subprocess.run(command, capture_output=True, text=True,
                                     check=False).stdout
         else:
-            output = self.client_run(" ".join(command), self.duration + 60)
+            _, output = self.run("client", " ".join(command),
+                                 self.duration + 60)
         end = int(time.time())
         stations = {}
         for role in vm_roles:
@@ -354,6 +409,7 @@ def testbed(request, pytestconfig, sniffer_vm):
 @pytest.fixture(scope="session")
 def transfers(testbed, pytestconfig):
     """Run iperf3 in both directions once and return the results."""
+    testbed.configure()
     results = {
         "upload": testbed.iperf3("upload"),
         "download": testbed.iperf3("download", "-R"),

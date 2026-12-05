@@ -73,6 +73,15 @@ end. To run one mode only, e.g. STA mode:
 
     uv run pytest -k sta
 
+In STA mode, the station tests in `tests/test_station.py` also restart
+the AP with other settings and join it again. They cover WPA and WPA2
+with CCMP and TKIP, a Unicode SSID, the channels 1, 6, 11, 12 and 13, and
+802.11b, g and n. They check the ping round-trip time from the AP, the throughput, the
+channel and the TX power. They are the same as the station tests of the
+smart-garden-gateway-public repository. To run only them:
+
+    uv run pytest tests/test_station.py
+
 The results of each mode are in `out/test-MODE/`, with MODE `ap` or `sta`:
 
 - `iperf3-upload.txt` and `iperf3-download.txt`, the iperf3 output
