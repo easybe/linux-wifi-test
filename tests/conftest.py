@@ -320,14 +320,16 @@ class TestBed:
     def run(self, role, command, timeout=60):
         """Run a shell command on the console of a VM.
 
-        Returns the exit status and the output. The markers are built from
-        a variable, so the echoed command line does not match them. Kernel
-        messages on the console may show up in the output.
+        Returns the exit status and the output. The console does not echo
+        the command, see rootfs/init. The first echo ends the line of the
+        prompt. The markers are built from a variable, so the command does
+        not match them if it is echoed anyway. Kernel messages on the
+        console may show up in the output.
         """
         self.seq += 1
         seq = self.seq
-        console_send(role, f'm=WIFITEST; echo "$m BEGIN {seq}"; {command}; '
-                     f'echo "$m END {seq} $?"\n')
+        console_send(role, f'm=WIFITEST; echo; echo "$m BEGIN {seq}"; '
+                     f'{command}; echo "$m END {seq} $?"\n')
         deadline = time.monotonic() + timeout
         pattern = re.compile(rf"^WIFITEST BEGIN {seq}\n(.*?)"
                              rf"^WIFITEST END {seq} (\d+)$",

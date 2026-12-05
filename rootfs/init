@@ -206,5 +206,12 @@ if [ "$role" != sniffer ]; then
     fi
 fi
 
+# Without echo, busybox sh reads plain lines from the console. Otherwise,
+# its line editor asks the terminal for the cursor position after each
+# prompt and reads the answer from the input. It then sometimes lost
+# characters of the commands of the tests. Commands typed on the console
+# are not shown, unless the terminal shows them itself, like nc does.
+stty -echo
+
 echo "WIFITEST READY"
 exec setsid -c /bin/sh
