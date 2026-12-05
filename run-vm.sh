@@ -91,6 +91,18 @@ if [ -n "${USB_PORT:-}" ]; then
     usb=$usb,hostport=$USB_PORT
 fi
 
+# Two VMs cannot share an adapter. This happens when one of two identical
+# adapters is missing, e.g. after it dropped off the bus.
+for other in ap client sniffer; do
+    [ "$other" != "$ROLE" ] || continue
+    [ -f "out/$other/qemu.pid" ] || continue
+    kill -0 "$(cat "out/$other/qemu.pid")" 2>/dev/null || continue
+    if [ "$(cat "out/$other/usb" 2>/dev/null)" = "$usb" ]; then
+        echo "The $other VM already uses the adapter $usb." >&2
+        exit 1
+    fi
+done
+
 HT=${HT:-1}
 TXOP=${TXOP:-}
 SNAPLEN=${SNAPLEN:-}
@@ -99,6 +111,7 @@ LOG=out/$ROLE
 mkdir -p "$LOG"
 rm -f "$LOG"/console.log "$LOG"/qemu.log "$LOG"/qemu.pid \
     "$LOG"/stations.log "$LOG"/capture.pcap
+echo "$usb" > "$LOG/usb"
 cat "$OUT/initramfs.cpio.gz" "$DRIVER_ARCHIVE" > "$LOG/initrd.cpio.gz"
 
 cmdline="console=$CONSOLE rdinit=/init wifitest.role=$ROLE"
