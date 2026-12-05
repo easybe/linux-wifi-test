@@ -30,6 +30,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 from collections import Counter
 from dataclasses import dataclass
@@ -124,11 +125,46 @@ def receiver_mbits(output):
     return float(m.group(1)) * scale
 
 
+# The open console connection of each VM role, see console_send().
+CONSOLES = {}
+
+
 def console_send(role, text):
-    """Send text to the console of a VM."""
-    with socket.socket(socket.AF_UNIX) as s:
-        s.connect(str(OUT / role / "console.sock"))
-        s.sendall(text.encode())
+    """Send text to the console of a VM.
+
+    When a connection closes, QEMU drops the input that the VM has not
+    read yet. The UART of the VM takes only a few bytes at a time, so the
+    connection stays open until the VM stops. QEMU also sends the console
+    output on it. A thread reads and drops it, so QEMU does not block.
+    The tests read console.log instead.
+    """
+    s = CONSOLES.get(role)
+    if s is None:
+        s = socket.socket(socket.AF_UNIX)
+        try:
+            s.connect(str(OUT / role / "console.sock"))
+        except OSError:
+            s.close()
+            raise
+        threading.Thread(target=drain, args=(s,), daemon=True).start()
+        CONSOLES[role] = s
+    s.sendall(text.encode())
+
+
+def drain(s):
+    """Read from a socket until it is closed."""
+    try:
+        while s.recv(4096):
+            pass
+    except OSError:
+        pass
+
+
+def console_close(role):
+    """Close the console connection of a VM, see console_send()."""
+    s = CONSOLES.pop(role, None)
+    if s is not None:
+        s.close()
 
 
 def console_log(role):
@@ -206,6 +242,7 @@ def stop_vms(roles):
         kill(pid, signal.SIGKILL if MACOS else signal.SIGTERM)
         while alive(pid):
             time.sleep(0.1)
+        console_close(role)
         (OUT / role / "qemu.pid").unlink(missing_ok=True)
         if MACOS and vm_driver(role) == "ath9k_htc":
             reboot_adapter(role)
