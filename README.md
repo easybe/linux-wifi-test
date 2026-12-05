@@ -88,7 +88,8 @@ smart-garden-gateway-public repository. To run only them:
 
 At the end, pytest writes a test report to `out/report.md`. It lists the
 setup, the adapters of all VMs, what each test checks, the result of
-each test and the statistics.
+each test and the statistics. The reports of past runs are in
+`results/`, named by date, name and USB ID of the adapter under test.
 
 The results of each mode are in `out/test-MODE/`, with MODE `ap` or `sta`:
 
