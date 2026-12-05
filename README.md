@@ -2,11 +2,11 @@
 
 Tests the rtl8xxxu wifi driver with a USB wifi adapter. The rtlwifi
 driver rtl8192cu can be tested for comparison.
-The kernel runs in QEMU on an Apple Silicon Mac, as an arm64 VM or as an
-emulated big-endian ppc64 VM. The AP VM runs an AP with hostapd, a DHCP
+The kernel runs in QEMU on an Apple Silicon Mac or on a Linux host, as an
+arm64 VM or as an emulated big-endian ppc64 VM. The AP VM runs an AP with hostapd, a DHCP
 server with dnsmasq and an iperf3 server. The client joins the AP and runs
-iperf3 in both directions. The client is a client VM by default, or the
-Mac's own wifi interface. A sniffer VM can capture the frames on the AP's
+iperf3 in both directions. The client is a client VM by default, or on a
+Mac, the Mac's own wifi interface. A sniffer VM can capture the frames on the AP's
 channel.
 
 All VMs run the same kernel and initramfs. The kernel parameter
@@ -29,9 +29,41 @@ only the modules of its own driver.
 
 ## Requirements
 
+- Linux source in `/Volumes/src/linux`. Set `LINUX_SRC` for another path.
+
+On a Mac:
+
 - Docker Desktop
 - Homebrew packages `qemu`, `iperf3` and `uv`
-- Linux source in `/Volumes/src/linux`. Set `LINUX_SRC` for another path.
+
+On Linux:
+
+- Docker
+- QEMU with USB passthrough, e.g. the Debian packages `qemu-system-arm`
+  and `qemu-system-ppc`, and `iperf3`, `tcpdump` and `uv`
+- Read and write access to the USB adapters, e.g. with a udev rule for
+  each adapter. For the AR9271:
+
+      SUBSYSTEM=="usb", ATTR{idVendor}=="0cf3", ATTR{idProduct}=="9271", \
+          GROUP="plugdev", MODE="0660"
+
+- The drivers of the adapters must not load on the host. Otherwise, the
+  host loads the firmware of the AR9271 before the VM does. Blacklist
+  them in `/etc/modprobe.d/wifi-test.conf`:
+
+      blacklist ath9k_htc
+      blacklist rtl8xxxu
+      blacklist rtl8192cu
+
+The arm64 VM runs with KVM on an arm64 host. On other hosts, QEMU
+emulates it, which is much slower. The build container then cross
+compiles the arm64 kernel. Building the arm64 rootfs needs QEMU user
+emulation for Docker, e.g. the Debian package `qemu-user-binfmt`.
+
+macOS needs workarounds that Linux does not. `configure-adapter.py` sets
+the USB configuration of the adapters. The tests kill QEMU with SIGKILL
+and reboot the firmware of the AR9271 from the host. See `stop_vms()` in
+`tests/conftest.py`.
 
 ## Usage
 

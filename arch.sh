@@ -2,7 +2,8 @@
 #
 # ARCH selects the architecture of the VM:
 #
-# - arm64 (default), runs with HVF at native speed
+# - arm64 (default), runs at native speed with HVF on an Apple Silicon Mac
+#   and with KVM on an arm64 Linux host. Other hosts emulate it.
 # - ppc64, big-endian 64-bit PowerPC, emulated by QEMU
 #
 # The ppc64 VM tests the driver on a big-endian CPU. It is much slower
@@ -13,16 +14,29 @@
 
 ARCH=${ARCH:-arm64}
 
+# The build container has the architecture of the host.
+case $(uname -m) in
+arm64 | aarch64) HOST_ARM64=1 ;;
+*) HOST_ARM64= ;;
+esac
+
 case $ARCH in
 arm64)
     KERNEL_ARCH=arm64
     CROSS_COMPILE=
+    [ -n "$HOST_ARM64" ] || CROSS_COMPILE=aarch64-linux-gnu-
     KERNEL_DEFCONFIG=defconfig
     KERNEL_TARGET=Image
     KERNEL_FILE=arch/arm64/boot/Image
     BUILD_DIR=/build
     QEMU_SYSTEM=qemu-system-aarch64
-    QEMU_MACHINE="-M virt -accel hvf -cpu host"
+    if [ "$(uname -s)" = Darwin ]; then
+        QEMU_MACHINE="-M virt -accel hvf -cpu host"
+    elif [ -n "$HOST_ARM64" ] && [ -w /dev/kvm ]; then
+        QEMU_MACHINE="-M virt -accel kvm -cpu host"
+    else
+        QEMU_MACHINE="-M virt -accel tcg -cpu max"
+    fi
     CONSOLE=ttyAMA0
     VIRTIO_SERIAL=virtio-serial-device
     # The console of the virtio serial device.

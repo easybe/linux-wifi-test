@@ -63,6 +63,11 @@ def pytest_addoption(parser):
                     help="wifi interface of the Mac, en0 by default")
 
 
+def pytest_configure(config):
+    if config.getoption("client") == "mac" and not MACOS:
+        raise pytest.UsageError("--client=mac needs a Mac")
+
+
 @dataclass
 class Sample:
     """Statistics of one station in one second of stations.log."""
