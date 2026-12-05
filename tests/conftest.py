@@ -367,8 +367,8 @@ def most_common(values):
 def station_summary(transfer, role):
     """Return one line per station that the VM of a role reports.
 
-    Samples with a signal of 0 dBm are left out of the signal range and
-    counted separately.
+    Samples with a signal of 0 dBm are left out of the signal range.
+    test_signal_is_never_zero reports them.
     """
     by_station = {}
     for s in transfer.samples(role):
@@ -377,7 +377,6 @@ def station_summary(transfer, role):
     for station, samples in by_station.items():
         name = transfer.names.get(station, station)
         signals = [s.signal for s in samples if s.signal]
-        zero = sum(s.signal == 0 for s in samples)
         if signals:
             signal = (f"signal {min(signals)}/"
                       f"{sum(signals) / len(signals):.0f}/{max(signals)} dBm "
@@ -385,8 +384,8 @@ def station_summary(transfer, role):
         else:
             signal = "no signal"
         lines.append(
-            f"{label(role)} hears {label(name)}: {signal}, {zero} of {len(samples)} "
-            f"at 0 dBm, tx power {most_common(s.txpower for s in samples)}, "
+            f"{label(role)} hears {label(name)}: {signal}, "
+            f"tx power {most_common(s.txpower for s in samples)}, "
             f"tx {most_common(s.tx for s in samples)}, "
             f"rx {most_common(s.rx for s in samples)}")
     return lines
