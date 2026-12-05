@@ -168,8 +168,12 @@ def write_report(path, config, results, docs, statistics, out, start):
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for vm, use, info in adapters:
-        name = f"{info.get('USB manufacturer', '')} " \
+        # The strings of the device often name the chip vendor only.
+        strings = f"{info.get('USB manufacturer', '')} " \
             f"{info.get('USB product', '')}".strip()
+        name = info.get("USB name") or strings
+        if name != strings and strings:
+            name += f", reports itself as {strings}"
         lines.append(
             f"| {vm} | {use} | {cell(name)} ({info.get('Driver', '-')}) | "
             f"{info.get('USB idVendor', '-')}:{info.get('USB idProduct', '-')}"

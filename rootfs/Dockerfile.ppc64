@@ -17,7 +17,7 @@ RUN apt-get update \
 
 RUN mmdebstrap --variant=extract --architectures=ppc64 \
         --keyring=/usr/share/keyrings/debian-ports-archive-keyring.gpg \
-        --include=busybox-static,dnsmasq-base,hostapd,iperf3,iproute2,iputils-ping,iw,kmod,tcpdump,wireless-regdb,wpasupplicant \
+        --include=busybox-static,dnsmasq-base,hostapd,iperf3,iproute2,iputils-ping,iw,kmod,tcpdump,usb.ids,wireless-regdb,wpasupplicant \
         unstable /rootfs \
         "deb http://deb.debian.org/debian-ports unstable main" \
         "deb http://deb.debian.org/debian-ports unreleased main"
