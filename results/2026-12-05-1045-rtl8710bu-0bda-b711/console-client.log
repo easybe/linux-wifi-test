@@ -1,0 +1,721 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x610f0000]
+[    0.000000] Linux version 7.4.0-rc3 (root@ead13b3bdcfb) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #9 SMP PREEMPT_DYNAMIC Sat Dec  5 06:58:40 UTC 2026
+[    0.000000] KASLR enabled
+[    0.000000] random: crng init done
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x7fdf0300-0x7fdf29ff]
+[    0.000000] cma: Reserved 32 MiB at 0x000000007dc00000
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] percpu: Embedded 26 pages/cpu s68696 r8192 d29608 u106496
+[    0.000000] CPU features: detected: Address authentication (IMP DEF algorithm)
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: console=ttyAMA0 rdinit=/init wifitest.role=client wifitest.stations=hvc0 wifitest.ht=1
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size adjusted to 1MB
+[    0.000000] software IO TLB: area num 2.
+[    0.000000] software IO TLB: mapped [mem 0x000000007cb00000-0x000000007cc00000] (1MB)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 262144
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] Dynamic Preempt: full
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 24.00MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+[    0.000000] sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+[    0.000049] Console: colour dummy device 80x25
+[    0.000059] Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=96000)
+[    0.000059] pid_max: default: 32768 minimum: 301
+[    0.000134] VFS: Disk quotas dquot_6.6.0
+[    0.000135] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.000139] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.000141] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.000193] VFS: Finished mounting rootfs on nullfs
+[    0.000424] rcu: Hierarchical SRCU implementation.
+[    0.000424] rcu: 	Max phase no-delay instances is 1000.
+[    0.000441] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.000593] EFI services will not be available.
+[    0.000602] smp: Bringing up secondary CPUs ...
+[    0.000793] CPU1: Booted secondary processor 0x0000000001 [0x610f0000]
+[    0.000848] smp: Brought up 1 node, 2 CPUs
+[    0.000849] SMP: Total of 2 processors activated.
+[    0.000849] CPU: All CPU(s) started at EL1
+[    0.000850] CPU features: detected: Branch Target Identification
+[    0.000851] CPU features: detected: ARMv8.4 Translation Table Level
+[    0.000851] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.000852] CPU features: detected: Common not Private translations
+[    0.000852] CPU features: detected: CRC32 instructions
+[    0.000852] CPU features: detected: Data independent timing control (DIT)
+[    0.000852] CPU features: detected: E0PD
+[    0.000852] CPU features: detected: Enhanced Privileged Access Never
+[    0.000853] CPU features: detected: Generic authentication (IMP DEF algorithm)
+[    0.000853] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.000853] CPU features: detected: LSE atomic instructions
+[    0.000853] CPU features: detected: Privileged Access Never
+[    0.000854] CPU features: detected: RAS Extension Support
+[    0.000854] CPU features: detected: Speculation barrier (SB)
+[    0.000854] CPU features: detected: TLB range maintenance instructions
+[    0.000854] CPU features: detected: XNX
+[    0.000881] alternatives: applying system-wide alternatives
+[    0.001859] Memory: 935204K/1048576K available (19136K kernel code, 6082K rwdata, 15464K rodata, 3584K init, 708K bss, 77584K reserved, 32768K cma-reserved)
+[    0.002004] devtmpfs: initialized
+[    0.002270] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.002280] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.002328] 2G module region forced by RANDOMIZE_MODULE_REGION_FULL
+[    0.002328] 0 pages in range for non-PLT usage
+[    0.002329] 512976 pages in range for PLT usage
+[    0.002536] DMI: not present or invalid.
+[    0.003080] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.003199] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.003203] audit: initializing netlink subsys (disabled)
+[    0.003261] audit: type=2000 audit(0.000:1): state=initialized audit_enabled=0 res=1
+[    0.003356] thermal_sys: Registered thermal governor 'step_wise'
+[    0.003357] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.003386] cpuidle: using governor menu
+[    0.003405] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.003432] ASID allocator initialised with 65536 entries
+[    0.003666] Serial: AMBA PL011 UART driver
+[    0.004558] 9000000.pl011: ttyAMA0 MMIO:0x0000000009000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.004571] printk: console [ttyAMA0] enabled
+[    0.027930] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.027930] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.027931] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.027931] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.027931] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.027931] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.027931] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.027932] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.028390] ACPI: Interpreter disabled.
+[    0.028671] iommu: Default domain type: Translated
+[    0.028672] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.028720] SCSI subsystem initialized
+[    0.028789] usbcore: registered new interface driver usbfs
+[    0.028791] usbcore: registered new interface driver hub
+[    0.028794] usbcore: registered new device driver usb
+[    0.028854] pps_core: LinuxPPS API ver. 1 registered
+[    0.028855] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.028855] PTP clock support registered
+[    0.028865] EDAC MC: Ver: 3.0.0
+[    0.028937] scmi_core: SCMI protocol bus registered
+[    0.029060] FPGA manager framework
+[    0.029198] vgaarb: loaded
+[    0.029267] clocksource: Switched to clocksource arch_sys_counter
+[    0.032555] pnp: PnP ACPI: disabled
+[    0.032570] NET: Registered PF_INET protocol family
+[    0.032587] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.032672] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.032673] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.032674] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.032682] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    0.032706] TCP: Hash tables configured (established 8192 bind 8192)
+[    0.032741] UDP hash table entries: 512 (order: 3, 32768 bytes, linear)
+[    0.032753] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.037750] RPC: Registered named UNIX socket transport module.
+[    0.037751] RPC: Registered udp transport module.
+[    0.037751] RPC: Registered tcp transport module.
+[    0.037751] RPC: Registered tcp-with-tls transport module.
+[    0.037751] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.037819] PCI: CLS 0 bytes, default 64
+[    0.037822] NET: Registered PF_INET6 protocol family
+[    0.038970] Segment Routing with IPv6
+[    0.038972] In-situ OAM (IOAM) with IPv6
+[    0.039003] Unpacking initramfs...
+[    0.041280] kvm [1]: HYP mode not available
+[    0.041324] Initialise system trusted keyrings
+[    0.041486] workingset: timestamp_bits=42 (anon: 37) max_order=18 bucket_order=0 (anon: 0)
+[    0.041513] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.041519] Key type nfs_keyring registered
+[    0.042610] NFS: Registering the id_resolver key type
+[    0.042611] Key type id_resolver registered
+[    0.042611] Key type id_legacy registered
+[    0.042612] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.042612] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.042666] Key type asymmetric registered
+[    0.042667] Asymmetric key parser 'x509' registered
+[    0.042669] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[    0.042669] io scheduler mq-deadline registered
+[    0.042670] io scheduler kyber registered
+[    0.042674] io scheduler bfq registered
+[    0.045292] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.045494] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.045586] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.045591] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.045593] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.045593] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.045598] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    0.045604] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.045617] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.045618] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.045618] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.045619] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.045619] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.045628] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    0.045703] pci 0000:00:01.0: [1b36:000d] type 00 class 0x0c0330 PCIe Root Complex Integrated Endpoint
+[    0.045736] pci 0000:00:01.0: BAR 0 [mem 0x00000000-0x00003fff 64bit]
+[    0.045746] pci 0000:00:01.0: enabling Extended Tags
+[    0.045854] pci 0000:00:01.0: BAR 0 [mem 0x8000000000-0x8000003fff 64bit]: assigned
+[    0.045861] pci_bus 0000:00: resource 4 [io  0x0000-0xffff]
+[    0.045861] pci_bus 0000:00: resource 5 [mem 0x10000000-0x3efeffff]
+[    0.045862] pci_bus 0000:00: resource 6 [mem 0x8000000000-0xffffffffff]
+[    0.045891] pci 0000:00:01.0: enabling device (0000 -> 0002)
+[    0.049060] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.049379] msm_serial: driver initialized
+[    0.049422] SuperH (H)SCI(F) driver initialized
+[    0.049439] STM32 USART driver initialized
+[    0.058175] loop: module loaded
+[    0.058297] megasas: 07.734.00.00-rc1
+[    0.058451] physmap-flash 0.flash: physmap platform flash device: [mem 0x00000000-0x03ffffff]
+[    0.058709] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.058711] Intel/Sharp Extended Query Table at 0x0031
+[    0.058917] Using buffer write method
+[    0.058921] physmap-flash 0.flash: physmap platform flash device: [mem 0x04000000-0x07ffffff]
+[    0.059138] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.059140] Intel/Sharp Extended Query Table at 0x0031
+[    0.059350] Using buffer write method
+[    0.059351] Concatenating MTD devices:
+[    0.059351] (0): "0.flash"
+[    0.059352] (1): "0.flash"
+[    0.059352] into device "0.flash"
+[    0.102932] Freeing initrd memory: 9948K
+[    0.105757] tun: Universal TUN/TAP device driver, 1.6
+[    0.106187] VFIO - User Level meta-driver version: 0.3
+[    0.106574] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    0.106578] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 1
+[    0.106627] xhci_hcd 0000:00:01.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    0.106736] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    0.106737] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 2
+[    0.106737] xhci_hcd 0000:00:01.0: Host supports USB 3.0 SuperSpeed
+[    0.106804] hub 1-0:1.0: USB hub found
+[    0.106812] hub 1-0:1.0: 4 ports detected
+[    0.106863] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    0.106908] hub 2-0:1.0: USB hub found
+[    0.106913] hub 2-0:1.0: 4 ports detected
+[    0.107021] usbcore: registered new interface driver usb-storage
+[    0.107370] rtc-pl031 9010000.pl031: registered as rtc0
+[    0.107373] rtc-pl031 9010000.pl031: setting system clock to 2026-12-05T09:45:41 UTC (1796463941)
+[    0.107457] i2c_dev: i2c /dev entries driver
+[    0.108816] usbcore: registered new interface driver usbhid
+[    0.108817] usbhid: USB HID core driver
+[    0.109156] armv8-pmu pmu: hw perfevents: failed to probe PMU!
+[    0.109685] NET: Registered PF_PACKET protocol family
+[    0.109695] Key type dns_resolver registered
+[    0.111507] registered taskstats version 1
+[    0.111517] Loading compiled-in X.509 certificates
+[    0.113460] Demotion targets for Node 0: null
+[    0.113571] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.113713] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    0.113951] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    0.113996] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    0.114158] clk: Disabling unused clocks
+[    0.114158] PM: genpd: Disabling unused power domains
+[    0.115312] Freeing unused kernel memory: 3584K
+[    0.116208] Checked W+X mappings: passed, no W+X pages found
+[    0.116209] Run /init as init process
+Role: client
+Waiting for wlan0
+[    0.118919] usbcore: registered new interface driver rtl8xxxu
+[    0.362379] usb 1-1: new full-speed USB device number 2 using xhci_hcd
+[    0.498648] usb 1-1: not running at top speed; connect to a high speed hub
+[    0.568590] usb 1-1: RTL8710BU rev A (SMIC) romver 1, 1T1R, TX queues 3, WiFi=1, BT=0, GPS=0, HI PA=0
+[    0.568594] usb 1-1: RTL8710BU MAC: 90:de:80:bf:12:ce
+[    0.568595] usb 1-1: rtl8xxxu: Loading firmware rtlwifi/rtl8710bufw_SMIC.bin
+[    0.568727] usb 1-1: Firmware revision 16.0 (signature 0x10b1)
+Interface wlan0
+	ifindex 2
+	wdev 0x1
+	addr 90:de:80:bf:12:ce
+	type managed
+	wiphy 0
+	txpower 0.00 dBm
+	multicast TXQ:
+		qsz-byt	qsz-pkt	flows	drops	marks	overlmt	hashcol	tx-bytes	tx-packets
+		0	0	0	0	0	0	0	0		0
+Adapter details:
+Kernel: 7.4.0-rc3
+Driver: rtl8xxxu
+USB manufacturer: Realtek
+USB product: 802.11n WLAN Adapter
+USB serial: 00E04CB82101
+USB idVendor: 0bda
+USB idProduct: b711
+USB bcdDevice: 0200
+USB version:  2.00
+USB speed: 12
+USB devpath: 1
+USB name: Realtek Semiconductor Corp. RTL8188GU 802.11n WLAN Adapter (After Modeswitch)
+MAC address: 90:de:80:bf:12:ce
+Wiphy phy0
+	wiphy index: 0
+	max # scan SSIDs: 4
+	max scan IEs length: 2257 bytes
+	max # sched scan SSIDs: 0
+	max # match sets: 0
+	RTS threshold: 2347
+	Retry short limit: 7
+	Retry long limit: 4
+	Coverage class: 0 (up to 0m)
+	Supported Ciphers:
+		* WEP40 (00-0f-ac:1)
+		* WEP104 (00-0f-ac:5)
+		* TKIP (00-0f-ac:2)
+		* CCMP-128 (00-0f-ac:4)
+		* CCMP-256 (00-0f-ac:10)
+		* GCMP-128 (00-0f-ac:8)
+		* GCMP-256 (00-0f-ac:9)
+		* CMAC (00-0f-ac:6)
+		* CMAC-256 (00-0f-ac:13)
+		* GMAC-128 (00-0f-ac:11)
+		* GMAC-256 (00-0f-ac:12)
+	Available Antennas: TX 0x1 RX 0x1
+	Configured Antennas: TX 0x1 RX 0x1
+	Supported interface modes:
+		 * managed
+		 * AP
+		 * AP/VLAN
+		 * monitor
+	Band 1:
+		Capabilities: 0x6e
+			HT20/HT40
+			SM Power Save disabled
+			RX HT20 SGI
+			RX HT40 SGI
+			No RX STBC
+			Max AMSDU length: 3839 bytes
+			No DSSS/CCK HT40
+		Maximum RX AMPDU length 65535 bytes (exponent: 0x003)
+		Minimum RX AMPDU time spacing: 16 usec (0x07)
+		HT TX/RX MCS rate indexes supported: 0-7, 32
+		Bitrates (non-HT):
+			* 1.0 Mbps
+			* 2.0 Mbps
+			* 5.5 Mbps
+			* 11.0 Mbps
+			* 6.0 Mbps
+			* 9.0 Mbps
+			* 12.0 Mbps
+			* 18.0 Mbps
+			* 24.0 Mbps
+			* 36.0 Mbps
+			* 48.0 Mbps
+			* 54.0 Mbps
+		Frequencies:
+			* 2412.0 MHz [1] (20.0 dBm)
+			* 2417.0 MHz [2] (20.0 dBm)
+			* 2422.0 MHz [3] (20.0 dBm)
+			* 2427.0 MHz [4] (20.0 dBm)
+			* 2432.0 MHz [5] (20.0 dBm)
+			* 2437.0 MHz [6] (20.0 dBm)
+			* 2442.0 MHz [7] (20.0 dBm)
+			* 2447.0 MHz [8] (20.0 dBm)
+			* 2452.0 MHz [9] (20.0 dBm)
+			* 2457.0 MHz [10] (20.0 dBm)
+			* 2462.0 MHz [11] (20.0 dBm)
+			* 2467.0 MHz [12] (20.0 dBm)
+			* 2472.0 MHz [13] (20.0 dBm)
+			* 2484.0 MHz [14] (disabled)
+	Supported commands:
+		 * LNEW_INTERFACE
+		 * LSET_INTERFACE
+		 * LNEW_KEY
+		 * LSTART_AP
+		 * LNEW_STATION
+		 * LSET_BSS
+		 * LAUTHENTICATE
+		 * LASSOCIATE
+		 * LDEAUTHENTICATE
+		 * LDISASSOCIATE
+		 * LJOIN_IBSS
+		 * LREMAIN_ON_CHANNEL
+		 * LSET_TX_BITRATE_MASK
+		 * LFRAME
+		 * LFRAME_WAIT_CANCEL
+		 * LSET_WIPHY_NETNS
+		 * LSET_CHANNEL
+		 * LPROBE_CLIENT
+		 * LSET_NOACK_MAP
+		 * LREGISTER_BEACONS
+		 * LSTART_P2P_DEVICE
+		 * LSET_MCAST_RATE
+		 * LCONNECT
+		 * LDISCONNECT
+		 * LCHANNEL_SWITCH
+		 * LSET_QOS_MAP
+		 * LSET_MULTICAST_TO_UNICAST
+		 * Unknown command (156)
+	software interface modes (can always be added):
+		 * AP/VLAN
+		 * monitor
+	interface combinations are not supported
+	HT Capability overrides:
+		 * MCS: ff ff ff ff ff ff ff ff ff ff
+		 * maximum A-MSDU length
+		 * supported channel width
+		 * short GI for 40 MHz
+		 * max A-MPDU length exponent
+		 * min MPDU start spacing
+	Device supports TX status socket option.
+	Device supports HT-IBSS.
+	Device supports SAE with AUTHENTICATE command
+	Device supports low priority scan.
+	Device supports scan flush.
+	Device supports AP scan.
+	Device supports per-vif TX power setting
+	P2P GO supports CT window setting
+	P2P GO supports opportunistic powersave setting
+	Driver supports full state transitions for AP/GO clients
+	Driver supports a userspace MPM
+	Device supports configuring vdev MAC-addr on create.
+	max # scan plans: 1
+	max scan plan interval: -1
+	max scan plan iterations: 0
+	Supported TX frame types:
+		 * IBSS: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * managed: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * AP: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * AP/VLAN: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * mesh point: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * P2P-client: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * P2P-GO: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * P2P-device: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * NAN: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * Unknown mode (13): 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+	Supported RX frame types:
+		 * IBSS: 0x40 0xb0 0xc0 0xd0
+		 * managed: 0x40 0xb0 0xd0
+		 * AP: 0x00 0x20 0x40 0xa0 0xb0 0xc0 0xd0
+		 * AP/VLAN: 0x00 0x20 0x40 0xa0 0xb0 0xc0 0xd0
+		 * mesh point: 0xb0 0xc0 0xd0
+		 * P2P-client: 0x40 0xd0
+		 * P2P-GO: 0x00 0x20 0x40 0xa0 0xb0 0xc0 0xd0
+		 * P2P-device: 0x40 0xb0 0xd0
+		 * NAN: 0x80 0xb0 0xd0
+		 * Unknown mode (13): 0xd0
+	Maximum associated stations in AP mode: 14
+	Supported extended features:
+		* [ RRM ]: RRM
+		* [ FILS_STA ]: STA FILS (Fast Initial Link Setup)
+		* [ CQM_RSSI_LIST ]: multiple CQM_RSSI_THOLD records
+		* [ CONTROL_PORT_OVER_NL80211 ]: control port over nl80211
+		* [ TXQS ]: FQ-CoDel-enabled intermediate TXQs
+		* [ SCAN_RANDOM_SN ]: use random sequence numbers in scans
+		* [ SCAN_MIN_PREQ_CONTENT ]: use probe request with only rate IEs in scans
+		* [ CONTROL_PORT_NO_PREAUTH ]: disable pre-auth over nl80211 control port support
+		* [ SCAN_FREQ_KHZ ]: scan on kHz frequency support
+		* [ CONTROL_PORT_OVER_NL80211_TX_STATUS ]: tx status for nl80211 control port support
+		* [ POWERED_ADDR_CHANGE ]: can change MAC address while up
+Adapter details end
+[    3.335891] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[    3.335900] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[    3.338539] wlan0: authenticated
+[    3.341963] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[    3.347917] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x401 status=0 aid=1)
+[    3.351614] usb 1-1: rtl8xxxu_bss_info_changed: HT supported
+[    3.356792] wlan0: associated
+Connected to 00:11:7f:1b:8e:96 (on wlan0)
+	SSID: rtl8xxxu-test
+	freq: 2437.0
+	RX: 1722 bytes (23 packets)
+	TX: 503 bytes (6 packets)
+	signal: -32 dBm
+	tx bitrate: 39.0 MBit/s MCS 4
+	bss flags: short-slot-time
+	dtim period: 2
+	beacon int: 100
+WIFITEST READY
+~ # [    5.196884] wlan0: deauthenticated from 00:11:7f:1b:8e:96 (Reason: 3=DEAUTH_LEAVING)
+[    6.408125] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[    6.408130] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[    6.410771] wlan0: authenticated
+[    6.413870] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[    6.417128] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=40 aid=0)
+[    6.417130] wlan0: 00:11:7f:1b:8e:96 denied association (code=40)
+
+WIFITEST BEGIN 4
+WIFITEST END 4 0
+~ # 
+WIFITEST BEGIN 5
+[    9.383573] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[    9.383577] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[    9.386525] wlan0: authenticated
+[    9.389905] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[    9.395842] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=0 aid=1)
+[    9.404111] wlan0: associated
+Connected to 00:11:7f:1b:8e:96 (on wlan0)
+	SSID: rtl8xxxu-test
+	freq: 2437.0
+	RX: 1631 bytes (22 packets)
+	TX: 662 bytes (6 packets)
+	signal: -33 dBm
+	rx bitrate: 24.0 MBit/s
+	tx bitrate: 6.0 MBit/s
+	bss flags: short-slot-time
+	dtim period: 2
+	beacon int: 100
+WIFITEST END 5 0
+~ # 
+WIFITEST BEGIN 8
+Connecting to host 192.168.50.1, port 5201
+[  5] local 192.168.50.2 port 43728 connected to 192.168.50.1 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec   896 KBytes  7.33 Mbits/sec    0   32.5 KBytes       
+[  5]   1.00-2.00   sec   896 KBytes  7.34 Mbits/sec    0   32.5 KBytes       
+[  5]   2.00-3.00   sec   640 KBytes  5.25 Mbits/sec    0   32.5 KBytes       
+[  5]   3.00-4.00   sec   768 KBytes  6.29 Mbits/sec    0   32.5 KBytes       
+[  5]   4.00-5.00   sec  1.00 MBytes  8.38 Mbits/sec    0   59.4 KBytes       
+[  5]   5.00-6.00   sec   768 KBytes  6.30 Mbits/sec    0   59.4 KBytes       
+[  5]   6.00-7.00   sec   896 KBytes  7.34 Mbits/sec    0   59.4 KBytes       
+[  5]   7.00-8.00   sec   768 KBytes  6.29 Mbits/sec    0   59.4 KBytes       
+[  5]   8.00-9.00   sec   768 KBytes  6.29 Mbits/sec    0   59.4 KBytes       
+[  5]   9.00-10.00  sec   768 KBytes  6.29 Mbits/sec    0   59.4 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-10.00  sec  8.00 MBytes  6.71 Mbits/sec    0            sender
+[  5]   0.00-10.06  sec  7.75 MBytes  6.46 Mbits/sec                  receiver
+
+iperf Done.
+WIFITEST END 8 0
+~ # 
+WIFITEST BEGIN 9
+Connecting to host 192.168.50.1, port 5201
+Reverse mode, remote host 192.168.50.1 is sending
+[  5] local 192.168.50.2 port 41004 connected to 192.168.50.1 port 5201
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.00   sec   640 KBytes  5.24 Mbits/sec                  
+[  5]   1.00-2.00   sec   896 KBytes  7.34 Mbits/sec                  
+[  5]   2.00-3.00   sec   768 KBytes  6.29 Mbits/sec                  
+[  5]   3.00-4.00   sec   768 KBytes  6.29 Mbits/sec                  
+[  5]   4.00-5.00   sec   640 KBytes  5.24 Mbits/sec                  
+[  5]   5.00-6.00   sec   768 KBytes  6.29 Mbits/sec                  
+[  5]   6.00-7.00   sec   768 KBytes  6.29 Mbits/sec                  
+[  5]   7.00-8.00   sec   768 KBytes  6.29 Mbits/sec                  
+[  5]   8.00-9.00   sec   768 KBytes  6.29 Mbits/sec                  
+[  5]   9.00-10.00  sec   768 KBytes  6.29 Mbits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-10.00  sec  7.50 MBytes  6.29 Mbits/sec   68            sender
+[  5]   0.00-10.00  sec  7.38 MBytes  6.19 Mbits/sec                  receiver
+
+iperf Done.
+WIFITEST END 9 0
+~ # [   35.245215] wlan0: deauthenticated from 00:11:7f:1b:8e:96 (Reason: 3=DEAUTH_LEAVING)
+[   36.434767] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[   36.434774] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[   36.436814] wlan0: authenticated
+[   36.437312] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[   36.440691] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=41 aid=0)
+[   36.440694] wlan0: 00:11:7f:1b:8e:96 denied association (code=41)
+
+WIFITEST BEGIN 14
+WIFITEST END 14 0
+~ # 
+WIFITEST BEGIN 15
+[   39.404740] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[   39.404745] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[   39.406999] wlan0: authenticated
+[   39.407110] rtl8xxxu 1-1:1.0 wlan0: WEP/TKIP use, limiting to legacy
+[   39.409920] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[   39.414857] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=0 aid=1)
+[   39.423703] wlan0: associated
+Connected to 00:11:7f:1b:8e:96 (on wlan0)
+	SSID: rtl8xxxu-test
+	freq: 2437.0
+	RX: 1637 bytes (22 packets)
+	TX: 662 bytes (6 packets)
+	signal: -32 dBm
+	rx bitrate: 36.0 MBit/s
+	tx bitrate: 6.0 MBit/s
+	bss flags: short-slot-time
+	dtim period: 2
+	beacon int: 100
+WIFITEST END 15 0
+~ # 
+WIFITEST BEGIN 18
+Connecting to host 192.168.50.1, port 5201
+[  5] local 192.168.50.2 port 47886 connected to 192.168.50.1 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.01   sec   896 KBytes  7.30 Mbits/sec    0   32.5 KBytes       
+[  5]   1.01-2.00   sec   768 KBytes  6.31 Mbits/sec    0   32.5 KBytes       
+[  5]   2.00-3.00   sec   768 KBytes  6.29 Mbits/sec    0   32.5 KBytes       
+[  5]   3.00-4.00   sec   768 KBytes  6.29 Mbits/sec    0   32.5 KBytes       
+[  5]   4.00-5.01   sec   896 KBytes  7.31 Mbits/sec    0   32.5 KBytes       
+[  5]   5.01-6.00   sec   768 KBytes  6.31 Mbits/sec    0   32.5 KBytes       
+[  5]   6.00-7.00   sec   896 KBytes  7.33 Mbits/sec    0   32.5 KBytes       
+[  5]   7.00-8.00   sec   768 KBytes  6.31 Mbits/sec    0   32.5 KBytes       
+[  5]   8.00-9.00   sec   768 KBytes  6.29 Mbits/sec    0   32.5 KBytes       
+[  5]   9.00-10.00  sec   768 KBytes  6.29 Mbits/sec    0   32.5 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-10.00  sec  7.88 MBytes  6.61 Mbits/sec    0            sender
+[  5]   0.00-10.04  sec  7.75 MBytes  6.48 Mbits/sec                  receiver
+
+iperf Done.
+WIFITEST END 18 0
+~ # 
+WIFITEST BEGIN 19
+Connecting to host 192.168.50.1, port 5201
+Reverse mode, remote host 192.168.50.1 is sending
+[  5] local 192.168.50.2 port 45800 connected to 192.168.50.1 port 5201
+[   54.664258] wlan0: deauthenticating from 00:11:7f:1b:8e:96 by local choice (Reason: 14=MIC_FAILURE)
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   1.00-2.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   2.00-3.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   3.00-4.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   4.00-5.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   5.00-6.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   6.00-7.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   7.00-8.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   8.00-9.00   sec  0.00 Bytes  0.00 bits/sec                  
+[   67.849550] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[   67.849553] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[   67.851920] wlan0: authenticated
+[   67.851946] rtl8xxxu 1-1:1.0 wlan0: WEP/TKIP use, limiting to legacy
+[   67.857997] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[   67.862537] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=0 aid=1)
+[   67.868658] wlan0: associated
+[   71.875460] wlan0: deauthenticated from 00:11:7f:1b:8e:96 (Reason: 15=4WAY_HANDSHAKE_TIMEOUT)
+[  115.701558] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[  115.701561] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[  115.703293] wlan0: authenticated
+[  115.703327] rtl8xxxu 1-1:1.0 wlan0: WEP/TKIP use, limiting to legacy
+[  115.706144] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[  115.710490] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=0 aid=1)
+[  115.716619] wlan0: associated
+[  5]   9.00-10.00  sec  0.00 Bytes  0.00 bits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-10.00  sec  0.00 Bytes  0.00 bits/sec                  sender
+[  5]   0.00-10.00  sec  0.00 Bytes  0.00 bits/sec                  receiver
+iperf3: error - unable to send control message - port may not be available, the other side may have stopped running, etc.: Broken pipe
+WIFITEST END 19 1
+~ # [  117.427753] wlan0: deauthenticated from 00:11:7f:1b:8e:96 (Reason: 3=DEAUTH_LEAVING)
+[  118.607295] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[  118.607302] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[  118.609527] wlan0: authenticated
+[  118.609580] rtl8xxxu 1-1:1.0 wlan0: WEP/TKIP use, limiting to legacy
+[  118.614132] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[  118.618484] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=40 aid=0)
+[  118.618487] wlan0: 00:11:7f:1b:8e:96 denied association (code=40)
+
+WIFITEST BEGIN 25
+WIFITEST END 25 0
+~ # 
+WIFITEST BEGIN 26
+[  121.620983] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[  121.620992] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[  121.623334] wlan0: authenticated
+[  121.623456] rtl8xxxu 1-1:1.0 wlan0: WEP/TKIP use, limiting to legacy
+[  121.625332] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[  121.630806] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=0 aid=1)
+[  121.637815] wlan0: associated
+Connected to 00:11:7f:1b:8e:96 (on wlan0)
+	SSID: rtl8xxxu-test
+	freq: 2437.0
+	RX: 1800 bytes (23 packets)
+	TX: 689 bytes (6 packets)
+	signal: -31 dBm
+	rx bitrate: 36.0 MBit/s
+	tx bitrate: 6.0 MBit/s
+	bss flags: short-slot-time
+	dtim period: 2
+	beacon int: 100
+WIFITEST END 26 0
+~ # 
+WIFITEST BEGIN 29
+Connecting to host 192.168.50.1, port 5201
+[  5] local 192.168.50.2 port 45600 connected to 192.168.50.1 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec   896 KBytes  7.33 Mbits/sec    0   32.5 KBytes       
+[  5]   1.00-2.00   sec   768 KBytes  6.29 Mbits/sec    0   32.5 KBytes       
+[  5]   2.00-3.00   sec   768 KBytes  6.29 Mbits/sec    0   32.5 KBytes       
+[  5]   3.00-4.01   sec  1.00 MBytes  8.36 Mbits/sec    0   59.4 KBytes       
+[  5]   4.01-5.01   sec   896 KBytes  7.34 Mbits/sec    0   73.5 KBytes       
+[  5]   5.01-6.00   sec   896 KBytes  7.35 Mbits/sec    0    100 KBytes       
+[  5]   6.00-7.00   sec   768 KBytes  6.30 Mbits/sec    0    100 KBytes       
+[  5]   7.00-8.00   sec   768 KBytes  6.28 Mbits/sec    0    100 KBytes       
+[  5]   8.00-9.01   sec   768 KBytes  6.29 Mbits/sec    0    100 KBytes       
+[  5]   9.01-10.01  sec   768 KBytes  6.29 Mbits/sec    0    100 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-10.01  sec  8.12 MBytes  6.81 Mbits/sec    0            sender
+[  5]   0.00-10.05  sec  7.75 MBytes  6.47 Mbits/sec                  receiver
+
+iperf Done.
+WIFITEST END 29 0
+~ # 
+WIFITEST BEGIN 30
+Connecting to host 192.168.50.1, port 5201
+Reverse mode, remote host 192.168.50.1 is sending
+[  5] local 192.168.50.2 port 33420 connected to 192.168.50.1 port 5201
+[  136.877232] wlan0: deauthenticating from 00:11:7f:1b:8e:96 by local choice (Reason: 14=MIC_FAILURE)
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   1.00-2.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   2.00-3.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   3.00-4.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   4.00-5.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   5.00-6.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   6.00-7.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   7.00-8.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  5]   8.00-9.00   sec  0.00 Bytes  0.00 bits/sec                  
+[  150.056986] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[  150.056988] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[  150.059983] wlan0: authenticated
+[  150.060017] rtl8xxxu 1-1:1.0 wlan0: WEP/TKIP use, limiting to legacy
+[  150.065299] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[  150.070224] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=0 aid=1)
+[  150.076370] wlan0: associated
+[  154.080839] wlan0: deauthenticated from 00:11:7f:1b:8e:96 (Reason: 15=4WAY_HANDSHAKE_TIMEOUT)
+[  197.906026] wlan0: authenticate with 00:11:7f:1b:8e:96 (local address=90:de:80:bf:12:ce)
+[  197.906029] wlan0: send auth to 00:11:7f:1b:8e:96 (try 1/3)
+[  197.907854] wlan0: authenticated
+[  197.907888] rtl8xxxu 1-1:1.0 wlan0: WEP/TKIP use, limiting to legacy
+[  197.910133] wlan0: associate with 00:11:7f:1b:8e:96 (try 1/3)
+[  197.915876] wlan0: RX AssocResp from 00:11:7f:1b:8e:96 (capab=0x411 status=0 aid=1)
+[  197.922051] wlan0: associated
+[  5]   9.00-10.00  sec  0.00 Bytes  0.00 bits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-10.00  sec  0.00 Bytes  0.00 bits/sec                  sender
+[  5]   0.00-10.00  sec  0.00 Bytes  0.00 bits/sec                  receiver
+iperf3: error - unable to send control message - port may not be available, the other side may have stopped running, etc.: Broken pipe
+WIFITEST END 30 1
+~ # [  199.292130] usbcore: deregistering interface driver rtl8xxxu
+[  199.302068] wlan0: deauthenticating from 00:11:7f:1b:8e:96 by local choice (Reason: 3=DEAUTH_LEAVING)
+[  199.398101] usb 1-1: disconnecting
+[  199.398106] usb 1-1: Device still attached, trying to reset
+[  199.629538] usb 1-1: reset full-speed USB device number 2 using xhci_hcd
+WIFITEST STOPPED
+~ # 

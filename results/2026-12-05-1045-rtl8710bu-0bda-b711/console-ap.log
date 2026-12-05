@@ -1,0 +1,737 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x610f0000]
+[    0.000000] Linux version 7.4.0-rc3 (root@ead13b3bdcfb) (gcc (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #9 SMP PREEMPT_DYNAMIC Sat Dec  5 06:58:40 UTC 2026
+[    0.000000] KASLR enabled
+[    0.000000] random: crng init done
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x7fdf0300-0x7fdf29ff]
+[    0.000000] cma: Reserved 32 MiB at 0x000000007dc00000
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] percpu: Embedded 26 pages/cpu s68696 r8192 d29608 u106496
+[    0.000000] CPU features: detected: Address authentication (IMP DEF algorithm)
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: console=ttyAMA0 rdinit=/init wifitest.role=ap wifitest.stations=hvc0 wifitest.ht=1
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size adjusted to 1MB
+[    0.000000] software IO TLB: area num 2.
+[    0.000000] software IO TLB: mapped [mem 0x000000007cb00000-0x000000007cc00000] (1MB)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 262144
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] Dynamic Preempt: full
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 24.00MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+[    0.000000] sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+[    0.000051] Console: colour dummy device 80x25
+[    0.000061] Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=96000)
+[    0.000061] pid_max: default: 32768 minimum: 301
+[    0.000129] VFS: Disk quotas dquot_6.6.0
+[    0.000130] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    0.000134] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.000135] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.000189] VFS: Finished mounting rootfs on nullfs
+[    0.000388] rcu: Hierarchical SRCU implementation.
+[    0.000389] rcu: 	Max phase no-delay instances is 1000.
+[    0.000403] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.000562] EFI services will not be available.
+[    0.000571] smp: Bringing up secondary CPUs ...
+[    0.000765] CPU1: Booted secondary processor 0x0000000001 [0x610f0000]
+[    0.000825] smp: Brought up 1 node, 2 CPUs
+[    0.000825] SMP: Total of 2 processors activated.
+[    0.000826] CPU: All CPU(s) started at EL1
+[    0.000827] CPU features: detected: Branch Target Identification
+[    0.000828] CPU features: detected: ARMv8.4 Translation Table Level
+[    0.000828] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.000829] CPU features: detected: Common not Private translations
+[    0.000829] CPU features: detected: CRC32 instructions
+[    0.000829] CPU features: detected: Data independent timing control (DIT)
+[    0.000829] CPU features: detected: E0PD
+[    0.000830] CPU features: detected: Enhanced Privileged Access Never
+[    0.000830] CPU features: detected: Generic authentication (IMP DEF algorithm)
+[    0.000830] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.000831] CPU features: detected: LSE atomic instructions
+[    0.000831] CPU features: detected: Privileged Access Never
+[    0.000831] CPU features: detected: RAS Extension Support
+[    0.000831] CPU features: detected: Speculation barrier (SB)
+[    0.000832] CPU features: detected: TLB range maintenance instructions
+[    0.000832] CPU features: detected: XNX
+[    0.000864] alternatives: applying system-wide alternatives
+[    0.001865] Memory: 935112K/1048576K available (19136K kernel code, 6082K rwdata, 15464K rodata, 3584K init, 708K bss, 77676K reserved, 32768K cma-reserved)
+[    0.001998] devtmpfs: initialized
+[    0.002266] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.002277] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.002299] 2G module region forced by RANDOMIZE_MODULE_REGION_FULL
+[    0.002300] 0 pages in range for non-PLT usage
+[    0.002300] 512976 pages in range for PLT usage
+[    0.002494] DMI: not present or invalid.
+[    0.003088] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.003207] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.003210] audit: initializing netlink subsys (disabled)
+[    0.003264] audit: type=2000 audit(0.000:1): state=initialized audit_enabled=0 res=1
+[    0.003353] thermal_sys: Registered thermal governor 'step_wise'
+[    0.003353] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.003380] cpuidle: using governor menu
+[    0.003399] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.003421] ASID allocator initialised with 65536 entries
+[    0.003655] Serial: AMBA PL011 UART driver
+[    0.004577] 9000000.pl011: ttyAMA0 MMIO:0x0000000009000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.004590] printk: console [ttyAMA0] enabled
+[    0.031165] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.031166] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.031167] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.031167] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.031168] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.031168] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.031168] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.031168] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.031676] ACPI: Interpreter disabled.
+[    0.032010] iommu: Default domain type: Translated
+[    0.032011] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.032069] SCSI subsystem initialized
+[    0.032157] usbcore: registered new interface driver usbfs
+[    0.032160] usbcore: registered new interface driver hub
+[    0.032162] usbcore: registered new device driver usb
+[    0.032233] pps_core: LinuxPPS API ver. 1 registered
+[    0.032233] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.032234] PTP clock support registered
+[    0.032244] EDAC MC: Ver: 3.0.0
+[    0.032331] scmi_core: SCMI protocol bus registered
+[    0.032457] FPGA manager framework
+[    0.032623] vgaarb: loaded
+[    0.032707] clocksource: Switched to clocksource arch_sys_counter
+[    0.033714] pnp: PnP ACPI: disabled
+[    0.033730] NET: Registered PF_INET protocol family
+[    0.033774] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.033868] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.033870] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.033871] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.033879] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    0.033904] TCP: Hash tables configured (established 8192 bind 8192)
+[    0.033919] UDP hash table entries: 512 (order: 3, 32768 bytes, linear)
+[    0.033930] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.036370] RPC: Registered named UNIX socket transport module.
+[    0.036370] RPC: Registered udp transport module.
+[    0.036370] RPC: Registered tcp transport module.
+[    0.036371] RPC: Registered tcp-with-tls transport module.
+[    0.036371] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.036729] PCI: CLS 0 bytes, default 64
+[    0.036735] NET: Registered PF_INET6 protocol family
+[    0.037065] Segment Routing with IPv6
+[    0.037068] In-situ OAM (IOAM) with IPv6
+[    0.037090] Unpacking initramfs...
+[    0.041078] kvm [1]: HYP mode not available
+[    0.041133] Initialise system trusted keyrings
+[    0.044829] workingset: timestamp_bits=42 (anon: 37) max_order=18 bucket_order=0 (anon: 0)
+[    0.044860] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.044865] Key type nfs_keyring registered
+[    0.046247] NFS: Registering the id_resolver key type
+[    0.046248] Key type id_resolver registered
+[    0.046248] Key type id_legacy registered
+[    0.046249] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.046250] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.046282] Key type asymmetric registered
+[    0.046282] Asymmetric key parser 'x509' registered
+[    0.046287] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[    0.046287] io scheduler mq-deadline registered
+[    0.046287] io scheduler kyber registered
+[    0.046291] io scheduler bfq registered
+[    0.051556] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.051727] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.051803] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.051807] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.051809] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.051809] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.051814] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    0.051819] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.051829] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.051829] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.051830] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.051830] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.051831] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.051841] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    0.051917] pci 0000:00:01.0: [1b36:000d] type 00 class 0x0c0330 PCIe Root Complex Integrated Endpoint
+[    0.051950] pci 0000:00:01.0: BAR 0 [mem 0x00000000-0x00003fff 64bit]
+[    0.051961] pci 0000:00:01.0: enabling Extended Tags
+[    0.052073] pci 0000:00:01.0: BAR 0 [mem 0x8000000000-0x8000003fff 64bit]: assigned
+[    0.052080] pci_bus 0000:00: resource 4 [io  0x0000-0xffff]
+[    0.052080] pci_bus 0000:00: resource 5 [mem 0x10000000-0x3efeffff]
+[    0.052081] pci_bus 0000:00: resource 6 [mem 0x8000000000-0xffffffffff]
+[    0.052100] pci 0000:00:01.0: enabling device (0000 -> 0002)
+[    0.061589] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.061874] msm_serial: driver initialized
+[    0.061919] SuperH (H)SCI(F) driver initialized
+[    0.061937] STM32 USART driver initialized
+[    0.063932] loop: module loaded
+[    0.064039] megasas: 07.734.00.00-rc1
+[    0.064186] physmap-flash 0.flash: physmap platform flash device: [mem 0x00000000-0x03ffffff]
+[    0.064421] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.064423] Intel/Sharp Extended Query Table at 0x0031
+[    0.064624] Using buffer write method
+[    0.064627] physmap-flash 0.flash: physmap platform flash device: [mem 0x04000000-0x07ffffff]
+[    0.067878] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.067879] Intel/Sharp Extended Query Table at 0x0031
+[    0.068072] Using buffer write method
+[    0.068073] Concatenating MTD devices:
+[    0.068073] (0): "0.flash"
+[    0.068074] (1): "0.flash"
+[    0.068074] into device "0.flash"
+[    0.097572] Freeing initrd memory: 10040K
+[    0.098705] tun: Universal TUN/TAP device driver, 1.6
+[    0.098797] VFIO - User Level meta-driver version: 0.3
+[    0.099254] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    0.099257] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 1
+[    0.099330] xhci_hcd 0000:00:01.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    0.099486] xhci_hcd 0000:00:01.0: xHCI Host Controller
+[    0.099486] xhci_hcd 0000:00:01.0: new USB bus registered, assigned bus number 2
+[    0.099487] xhci_hcd 0000:00:01.0: Host supports USB 3.0 SuperSpeed
+[    0.099536] hub 1-0:1.0: USB hub found
+[    0.099544] hub 1-0:1.0: 4 ports detected
+[    0.099613] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    0.099633] hub 2-0:1.0: USB hub found
+[    0.099638] hub 2-0:1.0: 4 ports detected
+[    0.099794] usbcore: registered new interface driver usb-storage
+[    0.100143] rtc-pl031 9010000.pl031: registered as rtc0
+[    0.100147] rtc-pl031 9010000.pl031: setting system clock to 2026-12-05T09:45:37 UTC (1796463937)
+[    0.100236] i2c_dev: i2c /dev entries driver
+[    0.101650] usbcore: registered new interface driver usbhid
+[    0.101650] usbhid: USB HID core driver
+[    0.102004] armv8-pmu pmu: hw perfevents: failed to probe PMU!
+[    0.102546] NET: Registered PF_PACKET protocol family
+[    0.102555] Key type dns_resolver registered
+[    0.104330] registered taskstats version 1
+[    0.104349] Loading compiled-in X.509 certificates
+[    0.104884] Demotion targets for Node 0: null
+[    0.104997] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.105092] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    0.105362] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    0.105412] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    0.105417] clk: Disabling unused clocks
+[    0.105418] PM: genpd: Disabling unused power domains
+[    0.106792] Freeing unused kernel memory: 3584K
+[    0.107808] Checked W+X mappings: passed, no W+X pages found
+[    0.107810] Run /init as init process
+Role: ap
+Waiting for wlan0
+[    0.111608] usbcore: registered new interface driver ath9k_htc
+[    0.349518] usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[    0.772879] usb 1-1: ath9k_htc: Transferred FW: ath9k_htc/htc_9271-1.4.0.fw, size: 51008
+[    1.027712] ath9k_htc 1-1:1.0: ath9k_htc: HTC initialized with 33 credits
+[    1.316159] ath9k_htc 1-1:1.0: ath9k_htc: FW Version: 1.4
+[    1.316163] ath9k_htc 1-1:1.0: FW RMW support: On
+[    1.321029] ieee80211 phy0: Atheros AR9271 Rev:1
+Interface wlan0
+	ifindex 2
+	wdev 0x1
+	addr 00:11:7f:1b:8e:96
+	type managed
+	wiphy 0
+	txpower 0.00 dBm
+	multicast TXQ:
+		qsz-byt	qsz-pkt	flows	drops	marks	overlmt	hashcol	tx-bytes	tx-packets
+		0	0	0	0	0	0	0	0		0
+Adapter details:
+Kernel: 7.4.0-rc3
+Driver: ath9k_htc
+USB manufacturer: ATHEROS
+USB product: UB93
+USB serial: 12345
+USB idVendor: 0cf3
+USB idProduct: 9271
+USB bcdDevice: ffff
+USB version:  2.00
+USB speed: 480
+USB devpath: 1
+USB name: Qualcomm Atheros Communications AR9271 802.11n
+MAC address: 00:11:7f:1b:8e:96
+Wiphy phy0
+	wiphy index: 0
+	max # scan SSIDs: 4
+	max scan IEs length: 2257 bytes
+	max # sched scan SSIDs: 0
+	max # match sets: 0
+	Retry short limit: 7
+	Retry long limit: 4
+	Coverage class: 0 (up to 0m)
+	Device supports RSN-IBSS.
+	Device supports T-DLS.
+	Supported Ciphers:
+		* WEP40 (00-0f-ac:1)
+		* WEP104 (00-0f-ac:5)
+		* TKIP (00-0f-ac:2)
+		* CCMP-128 (00-0f-ac:4)
+		* CCMP-256 (00-0f-ac:10)
+		* GCMP-128 (00-0f-ac:8)
+		* GCMP-256 (00-0f-ac:9)
+		* CMAC (00-0f-ac:6)
+		* CMAC-256 (00-0f-ac:13)
+		* GMAC-128 (00-0f-ac:11)
+		* GMAC-256 (00-0f-ac:12)
+	Available Antennas: TX 0x1 RX 0x1
+	Configured Antennas: TX 0x1 RX 0x1
+	Supported interface modes:
+		 * IBSS
+		 * managed
+		 * AP
+		 * AP/VLAN
+		 * monitor
+		 * P2P-client
+		 * P2P-GO
+		 * outside context of a BSS
+	Band 1:
+		Capabilities: 0x116e
+			HT20/HT40
+			SM Power Save disabled
+			RX HT20 SGI
+			RX HT40 SGI
+			RX STBC 1-stream
+			Max AMSDU length: 3839 bytes
+			DSSS/CCK HT40
+		Maximum RX AMPDU length 65535 bytes (exponent: 0x003)
+		Minimum RX AMPDU time spacing: 8 usec (0x06)
+		HT TX/RX MCS rate indexes supported: 0-7
+		Bitrates (non-HT):
+			* 1.0 Mbps
+			* 2.0 Mbps (short preamble supported)
+			* 5.5 Mbps (short preamble supported)
+			* 11.0 Mbps (short preamble supported)
+			* 6.0 Mbps
+			* 9.0 Mbps
+			* 12.0 Mbps
+			* 18.0 Mbps
+			* 24.0 Mbps
+			* 36.0 Mbps
+			* 48.0 Mbps
+			* 54.0 Mbps
+		Frequencies:
+			* 2412.0 MHz [1] (20.0 dBm)
+			* 2417.0 MHz [2] (20.0 dBm)
+			* 2422.0 MHz [3] (20.0 dBm)
+			* 2427.0 MHz [4] (20.0 dBm)
+			* 2432.0 MHz [5] (20.0 dBm)
+			* 2437.0 MHz [6] (20.0 dBm)
+			* 2442.0 MHz [7] (20.0 dBm)
+			* 2447.0 MHz [8] (20.0 dBm)
+			* 2452.0 MHz [9] (20.0 dBm)
+			* 2457.0 MHz [10] (20.0 dBm)
+			* 2462.0 MHz [11] (20.0 dBm)
+			* 2467.0 MHz [12] (20.0 dBm)
+			* 2472.0 MHz [13] (20.0 dBm)
+			* 2484.0 MHz [14] (disabled)
+	Supported commands:
+		 * LNEW_INTERFACE
+		 * LSET_INTERFACE
+		 * LNEW_KEY
+		 * LSTART_AP
+		 * LNEW_STATION
+		 * LSET_BSS
+		 * LAUTHENTICATE
+		 * LASSOCIATE
+		 * LDEAUTHENTICATE
+		 * LDISASSOCIATE
+		 * LJOIN_IBSS
+		 * LREMAIN_ON_CHANNEL
+		 * LSET_TX_BITRATE_MASK
+		 * LFRAME
+		 * LFRAME_WAIT_CANCEL
+		 * LSET_WIPHY_NETNS
+		 * LSET_CHANNEL
+		 * LTDLS_MGMT
+		 * LTDLS_OPER
+		 * LPROBE_CLIENT
+		 * LSET_NOACK_MAP
+		 * LREGISTER_BEACONS
+		 * LSTART_P2P_DEVICE
+		 * LSET_MCAST_RATE
+		 * LCONNECT
+		 * LDISCONNECT
+		 * LCHANNEL_SWITCH
+		 * LSET_QOS_MAP
+		 * LSET_MULTICAST_TO_UNICAST
+		 * Unknown command (156)
+	software interface modes (can always be added):
+		 * AP/VLAN
+		 * monitor
+	valid interface combinations:
+		 * #{ managed, P2P-client } <= 2, #{ AP, P2P-GO } <= 2,
+		   total <= 2, #channels <= 1
+	HT Capability overrides:
+		 * MCS: ff ff ff ff ff ff ff ff ff ff
+		 * maximum A-MSDU length
+		 * supported channel width
+		 * short GI for 40 MHz
+		 * max A-MPDU length exponent
+		 * min MPDU start spacing
+	Device supports TX status socket option.
+	Device supports HT-IBSS.
+	Device supports SAE with AUTHENTICATE command
+	Device supports low priority scan.
+	Device supports scan flush.
+	Device supports AP scan.
+	Device supports per-vif TX power setting
+	P2P GO supports CT window setting
+	P2P GO supports opportunistic powersave setting
+	Driver supports full state transitions for AP/GO clients
+	Driver supports a userspace MPM
+	Device supports configuring vdev MAC-addr on create.
+	max # scan plans: 1
+	max scan plan interval: -1
+	max scan plan iterations: 0
+	Supported TX frame types:
+		 * IBSS: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * managed: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * AP: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * AP/VLAN: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * mesh point: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * P2P-client: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * P2P-GO: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * P2P-device: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * NAN: 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+		 * Unknown mode (13): 0x00 0x10 0x20 0x30 0x40 0x50 0x60 0x70 0x80 0x90 0xa0 0xb0 0xc0 0xd0 0xe0 0xf0
+	Supported RX frame types:
+		 * IBSS: 0x40 0xb0 0xc0 0xd0
+		 * managed: 0x40 0xb0 0xd0
+		 * AP: 0x00 0x20 0x40 0xa0 0xb0 0xc0 0xd0
+		 * AP/VLAN: 0x00 0x20 0x40 0xa0 0xb0 0xc0 0xd0
+		 * mesh point: 0xb0 0xc0 0xd0
+		 * P2P-client: 0x40 0xd0
+		 * P2P-GO: 0x00 0x20 0x40 0xa0 0xb0 0xc0 0xd0
+		 * P2P-device: 0x40 0xb0 0xd0
+		 * NAN: 0x80 0xb0 0xd0
+		 * Unknown mode (13): 0xd0
+	Supported extended features:
+		* [ RRM ]: RRM
+		* [ FILS_STA ]: STA FILS (Fast Initial Link Setup)
+		* [ CQM_RSSI_LIST ]: multiple CQM_RSSI_THOLD records
+		* [ CONTROL_PORT_OVER_NL80211 ]: control port over nl80211
+		* [ TXQS ]: FQ-CoDel-enabled intermediate TXQs
+		* [ SCAN_RANDOM_SN ]: use random sequence numbers in scans
+		* [ SCAN_MIN_PREQ_CONTENT ]: use probe request with only rate IEs in scans
+		* [ CONTROL_PORT_NO_PREAUTH ]: disable pre-auth over nl80211 control port support
+		* [ DEL_IBSS_STA ]: deletion of IBSS station support
+		* [ MULTICAST_REGISTRATIONS ]: mgmt frame registration for multicast
+		* [ SCAN_FREQ_KHZ ]: scan on kHz frequency support
+		* [ CONTROL_PORT_OVER_NL80211_TX_STATUS ]: tx status for nl80211 control port support
+		* [ POWERED_ADDR_CHANGE ]: can change MAC address while up
+Adapter details end
+ieee80211n=1
+1796463939.967887: wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+1796463939.968167: VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+1796463940.152459: wlan0: interface state COUNTRY_UPDATE->ENABLED
+1796463940.152464: wlan0: AP-ENABLED 
+Dec  5 09:45:40 dnsmasq[134]: started, version 2.91 DNS disabled
+Dec  5 09:45:40 dnsmasq[134]: compile time options: IPv6 GNU-getopt no-DBus no-UBus no-i18n no-IDN DHCP DHCPv6 no-Lua TFTP no-conntrack ipset no-nftset auth no-DNSSEC loop-detect inotify dumpfile
+Dec  5 09:45:40 dnsmasq-dhcp[134]: DHCP, IP range 192.168.50.100 -- 192.168.50.150, lease time 1h
+Dec  5 09:45:40 dnsmasq-dhcp[134]: DHCP, sockets bound exclusively to interface wlan0
+WIFITEST READY
+~ # 
+WIFITEST BEGIN 1
+WIFITEST END 1 0
+~ # 
+WIFITEST BEGIN 2
+WIFITEST END 2 0
+~ # 
+WIFITEST BEGIN 6
+PING 192.168.50.2 (192.168.50.2) 56(84) bytes of data.
+64 bytes from 192.168.50.2: icmp_seq=1 ttl=64 time=1.46 ms
+64 bytes from 192.168.50.2: icmp_seq=2 ttl=64 time=2.06 ms
+64 bytes from 192.168.50.2: icmp_seq=3 ttl=64 time=2.29 ms
+64 bytes from 192.168.50.2: icmp_seq=4 ttl=64 time=1.70 ms
+64 bytes from 192.168.50.2: icmp_seq=5 ttl=64 time=2.37 ms
+64 bytes from 192.168.50.2: icmp_seq=6 ttl=64 time=1.74 ms
+64 bytes from 192.168.50.2: icmp_seq=7 ttl=64 time=2.42 ms
+64 bytes from 192.168.50.2: icmp_seq=8 ttl=64 time=2.16 ms
+64 bytes from 192.168.50.2: icmp_seq=9 ttl=64 time=1.68 ms
+64 bytes from 192.168.50.2: icmp_seq=10 ttl=64 time=1.83 ms
+64 bytes from 192.168.50.2: icmp_seq=11 ttl=64 time=1.55 ms
+64 bytes from 192.168.50.2: icmp_seq=12 ttl=64 time=1.88 ms
+64 bytes from 192.168.50.2: icmp_seq=13 ttl=64 time=2.31 ms
+64 bytes from 192.168.50.2: icmp_seq=14 ttl=64 time=1.79 ms
+64 bytes from 192.168.50.2: icmp_seq=15 ttl=64 time=2.17 ms
+64 bytes from 192.168.50.2: icmp_seq=16 ttl=64 time=1.84 ms
+64 bytes from 192.168.50.2: icmp_seq=17 ttl=64 time=2.08 ms
+64 bytes from 192.168.50.2: icmp_seq=18 ttl=64 time=2.06 ms
+64 bytes from 192.168.50.2: icmp_seq=19 ttl=64 time=2.39 ms
+64 bytes from 192.168.50.2: icmp_seq=20 ttl=64 time=1.70 ms
+
+--- 192.168.50.2 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 3855ms
+rtt min/avg/max/mdev = 1.458/1.973/2.418/0.288 ms
+WIFITEST END 6 0
+~ # 
+WIFITEST BEGIN 7
+1796463947.425508: wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+1796463947.427099: VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+1796463947.614189: wlan0: interface state COUNTRY_UPDATE->ENABLED
+1796463947.614193: wlan0: AP-ENABLED 
+1796463948.043624: 1796463948.043625: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463948.048287: 1796463948.048288: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: No WPA/RSN IE in association request
+1796463951.019207: 1796463951.019209: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463951.028711: 1796463951.028711: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796463951.041227: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796463951.041233: 1796463951.041234: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 913ACF611EF64A2C
+1796463951.041241: 1796463951.041241: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (RSN)
+1796463951.041245: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+WIFITEST END 7 0
+~ # 
+WIFITEST BEGIN 10
+1796463947.425508: wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+1796463947.427099: VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+1796463947.614189: wlan0: interface state COUNTRY_UPDATE->ENABLED
+1796463947.614193: wlan0: AP-ENABLED 
+1796463948.043624: 1796463948.043625: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463948.048287: 1796463948.048288: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: No WPA/RSN IE in association request
+1796463951.019207: 1796463951.019209: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463951.028711: 1796463951.028711: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796463951.041227: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796463951.041233: 1796463951.041234: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 913ACF611EF64A2C
+1796463951.041241: 1796463951.041241: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (RSN)
+1796463951.041245: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+WIFITEST END 10 0
+~ # 
+WIFITEST BEGIN 11
+WIFITEST END 11 0
+~ # 
+WIFITEST BEGIN 12
+WIFITEST END 12 0
+~ # 
+WIFITEST BEGIN 16
+PING 192.168.50.2 (192.168.50.2) 56(84) bytes of data.
+64 bytes from 192.168.50.2: icmp_seq=1 ttl=64 time=1.57 ms
+64 bytes from 192.168.50.2: icmp_seq=2 ttl=64 time=1.93 ms
+64 bytes from 192.168.50.2: icmp_seq=3 ttl=64 time=3.35 ms
+64 bytes from 192.168.50.2: icmp_seq=4 ttl=64 time=4.97 ms
+64 bytes from 192.168.50.2: icmp_seq=5 ttl=64 time=1.96 ms
+64 bytes from 192.168.50.2: icmp_seq=6 ttl=64 time=2.02 ms
+64 bytes from 192.168.50.2: icmp_seq=7 ttl=64 time=2.38 ms
+64 bytes from 192.168.50.2: icmp_seq=8 ttl=64 time=2.31 ms
+64 bytes from 192.168.50.2: icmp_seq=9 ttl=64 time=2.26 ms
+64 bytes from 192.168.50.2: icmp_seq=10 ttl=64 time=1.68 ms
+64 bytes from 192.168.50.2: icmp_seq=11 ttl=64 time=1.74 ms
+64 bytes from 192.168.50.2: icmp_seq=12 ttl=64 time=2.30 ms
+64 bytes from 192.168.50.2: icmp_seq=13 ttl=64 time=2.19 ms
+64 bytes from 192.168.50.2: icmp_seq=14 ttl=64 time=2.07 ms
+64 bytes from 192.168.50.2: icmp_seq=15 ttl=64 time=1.81 ms
+64 bytes from 192.168.50.2: icmp_seq=16 ttl=64 time=1.89 ms
+64 bytes from 192.168.50.2: icmp_seq=17 ttl=64 time=2.30 ms
+64 bytes from 192.168.50.2: icmp_seq=18 ttl=64 time=2.27 ms
+64 bytes from 192.168.50.2: icmp_seq=19 ttl=64 time=2.77 ms
+64 bytes from 192.168.50.2: icmp_seq=20 ttl=64 time=2.06 ms
+
+--- 192.168.50.2 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 3850ms
+rtt min/avg/max/mdev = 1.566/2.288/4.967/0.726 ms
+WIFITEST END 16 0
+~ # 
+WIFITEST BEGIN 17
+1796463977.451516: wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+1796463977.453082: VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+1796463977.642222: wlan0: interface state COUNTRY_UPDATE->ENABLED
+1796463977.642228: wlan0: AP-ENABLED 
+1796463978.069642: 1796463978.069643: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463981.039762: 1796463981.039764: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463981.047514: 1796463981.047515: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796463981.064433: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796463981.064441: 1796463981.064442: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 2639090A64691DE6
+1796463981.064454: 1796463981.064455: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (RSN)
+1796463981.064461: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+WIFITEST END 17 0
+~ # 
+WIFITEST BEGIN 20
+1796463977.451516: wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+1796463977.453082: VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+1796463977.642222: wlan0: interface state COUNTRY_UPDATE->ENABLED
+1796463977.642228: wlan0: AP-ENABLED 
+1796463978.069642: 1796463978.069643: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463981.039762: 1796463981.039764: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463981.047514: 1796463981.047515: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796463981.064433: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796463981.064441: 1796463981.064442: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 2639090A64691DE6
+1796463981.064454: 1796463981.064455: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (RSN)
+1796463981.064461: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+1796463996.285560: 1796463996.285561: wlan0: STA 90:de:80:bf:12:ce WPA: received EAPOL-Key Error Request (STA detected Michael MIC failure (group=0))
+1796463996.285574: 1796463996.285575: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: Michael MIC failure detected in received frame
+1796463996.288466: 1796463996.288466: wlan0: STA 90:de:80:bf:12:ce WPA: received EAPOL-Key Request in invalid state (7) - dropped
+1796463996.311196: wlan0: AP-STA-DISCONNECTED 90:de:80:bf:12:ce
+1796464009.484716: 1796464009.484716: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464009.495246: 1796464009.495246: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464018.508992: 1796464018.508993: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: deauthenticated due to local deauth request
+1796464057.336071: 1796464057.336072: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464057.343187: 1796464057.343187: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464057.355331: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796464057.355336: 1796464057.355337: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 2D45031E92E673BC
+1796464057.355347: 1796464057.355348: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (RSN)
+1796464057.355353: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+WIFITEST END 20 0
+~ # 
+WIFITEST BEGIN 21
+1796463977.451516: wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+1796463977.453082: VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+1796463977.642222: wlan0: interface state COUNTRY_UPDATE->ENABLED
+1796463977.642228: wlan0: AP-ENABLED 
+1796463978.069642: 1796463978.069643: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463981.039762: 1796463981.039764: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796463981.047514: 1796463981.047515: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796463981.064433: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796463981.064441: 1796463981.064442: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 2639090A64691DE6
+1796463981.064454: 1796463981.064455: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (RSN)
+1796463981.064461: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+1796463996.285560: 1796463996.285561: wlan0: STA 90:de:80:bf:12:ce WPA: received EAPOL-Key Error Request (STA detected Michael MIC failure (group=0))
+1796463996.285574: 1796463996.285575: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: Michael MIC failure detected in received frame
+1796463996.288466: 1796463996.288466: wlan0: STA 90:de:80:bf:12:ce WPA: received EAPOL-Key Request in invalid state (7) - dropped
+1796463996.311196: wlan0: AP-STA-DISCONNECTED 90:de:80:bf:12:ce
+1796464009.484716: 1796464009.484716: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464009.495246: 1796464009.495246: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464018.508992: 1796464018.508993: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: deauthenticated due to local deauth request
+1796464057.336071: 1796464057.336072: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464057.343187: 1796464057.343187: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464057.355331: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796464057.355336: 1796464057.355337: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 2D45031E92E673BC
+1796464057.355347: 1796464057.355348: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (RSN)
+1796464057.355353: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+WIFITEST END 21 0
+~ # 
+WIFITEST BEGIN 22
+WIFITEST END 22 0
+~ # 
+WIFITEST BEGIN 23
+WIFITEST END 23 0
+~ # 
+WIFITEST BEGIN 27
+PING 192.168.50.2 (192.168.50.2) 56(84) bytes of data.
+64 bytes from 192.168.50.2: icmp_seq=1 ttl=64 time=1.71 ms
+64 bytes from 192.168.50.2: icmp_seq=2 ttl=64 time=2.14 ms
+64 bytes from 192.168.50.2: icmp_seq=3 ttl=64 time=2.19 ms
+64 bytes from 192.168.50.2: icmp_seq=4 ttl=64 time=1.88 ms
+64 bytes from 192.168.50.2: icmp_seq=5 ttl=64 time=1.92 ms
+64 bytes from 192.168.50.2: icmp_seq=6 ttl=64 time=1.66 ms
+64 bytes from 192.168.50.2: icmp_seq=7 ttl=64 time=2.54 ms
+64 bytes from 192.168.50.2: icmp_seq=8 ttl=64 time=2.55 ms
+64 bytes from 192.168.50.2: icmp_seq=9 ttl=64 time=2.03 ms
+64 bytes from 192.168.50.2: icmp_seq=10 ttl=64 time=2.19 ms
+64 bytes from 192.168.50.2: icmp_seq=11 ttl=64 time=2.30 ms
+64 bytes from 192.168.50.2: icmp_seq=12 ttl=64 time=1.97 ms
+64 bytes from 192.168.50.2: icmp_seq=13 ttl=64 time=1.89 ms
+64 bytes from 192.168.50.2: icmp_seq=14 ttl=64 time=2.21 ms
+64 bytes from 192.168.50.2: icmp_seq=15 ttl=64 time=2.21 ms
+64 bytes from 192.168.50.2: icmp_seq=16 ttl=64 time=1.86 ms
+64 bytes from 192.168.50.2: icmp_seq=17 ttl=64 time=2.13 ms
+64 bytes from 192.168.50.2: icmp_seq=18 ttl=64 time=1.83 ms
+64 bytes from 192.168.50.2: icmp_seq=19 ttl=64 time=1.80 ms
+64 bytes from 192.168.50.2: icmp_seq=20 ttl=64 time=2.14 ms
+
+--- 192.168.50.2 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 3844ms
+rtt min/avg/max/mdev = 1.655/2.056/2.546/0.241 ms
+WIFITEST END 27 0
+~ # 
+WIFITEST BEGIN 28
+1796464059.673289: wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+1796464059.674865: VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+1796464059.860314: wlan0: interface state COUNTRY_UPDATE->ENABLED
+1796464059.860318: wlan0: AP-ENABLED 
+1796464060.242236: 1796464060.242238: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464060.249656: 1796464060.249657: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: No WPA/RSN IE in association request
+1796464063.256126: 1796464063.256127: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464063.263515: 1796464063.263516: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464063.277481: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796464063.277488: 1796464063.277488: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 82BF36EB35C27735
+1796464063.277498: 1796464063.277499: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (WPA)
+1796464063.277503: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+1796464063.283127: 1796464063.283128: wlan0: STA 90:de:80:bf:12:ce WPA: group key handshake completed (WPA)
+WIFITEST END 28 0
+~ # 
+WIFITEST BEGIN 31
+1796464059.673289: wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+1796464059.674865: VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+1796464059.860314: wlan0: interface state COUNTRY_UPDATE->ENABLED
+1796464059.860318: wlan0: AP-ENABLED 
+1796464060.242236: 1796464060.242238: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464060.249656: 1796464060.249657: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: No WPA/RSN IE in association request
+1796464063.256126: 1796464063.256127: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464063.263515: 1796464063.263516: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464063.277481: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796464063.277488: 1796464063.277488: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 82BF36EB35C27735
+1796464063.277498: 1796464063.277499: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (WPA)
+1796464063.277503: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+1796464063.283127: 1796464063.283128: wlan0: STA 90:de:80:bf:12:ce WPA: group key handshake completed (WPA)
+1796464078.498794: 1796464078.498795: wlan0: STA 90:de:80:bf:12:ce WPA: received EAPOL-Key Error Request (STA detected Michael MIC failure (group=0))
+1796464078.498812: 1796464078.498812: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: Michael MIC failure detected in received frame
+1796464078.500673: 1796464078.500674: wlan0: STA 90:de:80:bf:12:ce WPA: received EAPOL-Key Request in invalid state (7) - dropped
+1796464082.507569: wlan0: AP-STA-DISCONNECTED 90:de:80:bf:12:ce
+1796464087.517686: 1796464087.517688: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: deauthenticated due to local deauth request
+1796464091.692692: 1796464091.692692: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464091.702608: 1796464091.702608: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464100.716971: 1796464100.716972: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: deauthenticated due to local deauth request
+1796464139.540586: 1796464139.540587: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464139.548628: 1796464139.548628: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464139.560841: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796464139.560846: 1796464139.560846: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 675E87361A2FB8E5
+1796464139.560851: 1796464139.560851: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (WPA)
+1796464139.560854: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+1796464139.566168: 1796464139.566169: wlan0: STA 90:de:80:bf:12:ce WPA: group key handshake completed (WPA)
+WIFITEST END 31 0
+~ # 
+WIFITEST BEGIN 32
+1796464059.673289: wlan0: interface state UNINITIALIZED->COUNTRY_UPDATE
+1796464059.674865: VLAN: vlan_set_name_type: SET_VLAN_NAME_TYPE_CMD name_type=2 failed: No error information
+1796464059.860314: wlan0: interface state COUNTRY_UPDATE->ENABLED
+1796464059.860318: wlan0: AP-ENABLED 
+1796464060.242236: 1796464060.242238: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464060.249656: 1796464060.249657: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: No WPA/RSN IE in association request
+1796464063.256126: 1796464063.256127: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464063.263515: 1796464063.263516: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464063.277481: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796464063.277488: 1796464063.277488: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 82BF36EB35C27735
+1796464063.277498: 1796464063.277499: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (WPA)
+1796464063.277503: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+1796464063.283127: 1796464063.283128: wlan0: STA 90:de:80:bf:12:ce WPA: group key handshake completed (WPA)
+1796464078.498794: 1796464078.498795: wlan0: STA 90:de:80:bf:12:ce WPA: received EAPOL-Key Error Request (STA detected Michael MIC failure (group=0))
+1796464078.498812: 1796464078.498812: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: Michael MIC failure detected in received frame
+1796464078.500673: 1796464078.500674: wlan0: STA 90:de:80:bf:12:ce WPA: received EAPOL-Key Request in invalid state (7) - dropped
+1796464082.507569: wlan0: AP-STA-DISCONNECTED 90:de:80:bf:12:ce
+1796464087.517686: 1796464087.517688: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: deauthenticated due to local deauth request
+1796464091.692692: 1796464091.692692: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464091.702608: 1796464091.702608: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464100.716971: 1796464100.716972: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: deauthenticated due to local deauth request
+1796464139.540586: 1796464139.540587: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: authenticated
+1796464139.548628: 1796464139.548628: wlan0: STA 90:de:80:bf:12:ce IEEE 802.11: associated (aid 1)
+1796464139.560841: wlan0: AP-STA-CONNECTED 90:de:80:bf:12:ce
+1796464139.560846: 1796464139.560846: wlan0: STA 90:de:80:bf:12:ce RADIUS: starting accounting session 675E87361A2FB8E5
+1796464139.560851: 1796464139.560851: wlan0: STA 90:de:80:bf:12:ce WPA: pairwise key handshake completed (WPA)
+1796464139.560854: wlan0: EAPOL-4WAY-HS-COMPLETED 90:de:80:bf:12:ce
+1796464139.566168: 1796464139.566169: wlan0: STA 90:de:80:bf:12:ce WPA: group key handshake completed (WPA)
+WIFITEST END 32 0
+~ # 
