@@ -1,8 +1,8 @@
 #!/bin/sh
 # Builds the kernel in the build container and copies it to out/ARCH/.
-# Also builds the driver modules with build-driver.sh.
+# Also builds the drivers of all VMs with build-driver.sh.
 # ARCH selects the architecture, see arch.sh.
-# Run init.sh first.
+# Needs the build container, see init.sh.
 
 set -eu
 
@@ -53,4 +53,19 @@ SCRIPT
 
 echo "Kernel: $KERNEL_IMAGE"
 
+# A new kernel needs new driver modules. This builds the driver under test
+# and the drivers of the peer and the sniffer, see run-vm.sh.
+# The peer and the sniffer use the driver of the working tree, so with
+# COMMIT, the driver under test does not count as built for them.
 ./build-driver.sh
+built=" "
+if [ -z "${COMMIT:-}" ]; then
+    built=" ${DRIVER:-rtl8xxxu} "
+fi
+for driver in "${PEER_DRIVER:-ath9k_htc}" "${SNIFFER_DRIVER:-ath9k_htc}"; do
+    case $built in
+    *" $driver "*) continue ;;
+    esac
+    DRIVER=$driver COMMIT= ./build-driver.sh
+    built="$built$driver "
+done

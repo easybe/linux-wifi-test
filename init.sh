@@ -1,5 +1,7 @@
 #!/bin/sh
-# Builds the kernel build image and starts the build container.
+# Builds the kernel build image and starts the build container. Then
+# builds the kernel, the drivers and the initramfs with build-kernel.sh and
+# build-rootfs.sh. ARCH selects the architecture, see arch.sh.
 # The build output and the ccache live in named volumes, so they survive
 # container restarts, container removal and image rebuilds.
 # Running it again is safe. After a change of the image or the volumes,
@@ -54,3 +56,6 @@ case "$state" in
         echo "Restarted container $CONTAINER."
         ;;
 esac
+
+./build-kernel.sh
+./build-rootfs.sh

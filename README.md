@@ -25,12 +25,10 @@ and change the names. To list the USB devices, run:
 Build:
 
     ./init.sh
-    ./build-kernel.sh
-    ./build-rootfs.sh
-    ./build-driver.sh
-    DRIVER=ath9k_htc ./build-driver.sh
 
-After a driver change, run `./build-driver.sh` again.
+This builds the kernel, the initramfs and the drivers of all VMs. After a
+kernel change, run `./build-kernel.sh`. After a driver change, run
+`./build-driver.sh`.
 
 Test:
 
