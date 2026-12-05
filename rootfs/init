@@ -11,8 +11,8 @@
 
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
-# The Debian rootfs of ppc64 comes without the applet links of busybox.
-# Existing commands are kept.
+# The rootfs comes without the applet links of busybox. Existing commands
+# are kept.
 if [ ! -e /bin/mount ]; then
     /bin/busybox --install -s
 fi

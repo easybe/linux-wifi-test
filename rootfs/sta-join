@@ -9,8 +9,6 @@ while pidof wpa_supplicant > /dev/null; do
     sleep 0.2
 done
 
-# Alpine's wpa_supplicant is built without -f, so the output is
-# redirected to the log instead.
 wpa_supplicant -i wlan0 -c /tmp/wpa.conf -t > /tmp/wpa.log 2>&1 &
 # The scan on channels 12 and 13 is passive and takes longer.
 i=0
