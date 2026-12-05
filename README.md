@@ -67,7 +67,8 @@ The tests run once in AP mode and once in STA mode. In AP mode, the
 driver under test runs the AP. In STA mode, it runs the client and the AP
 uses ath9k_htc. Each mode starts the AP and the client VM, joins the AP
 and runs iperf3 in both directions. The sniffer VM runs for both modes. The tests check the
-throughput and the signal that the driver under test reports. pytest
+throughput and the signal that the driver under test reports. In AP
+mode, the AP also runs on channel 13 once, and the client joins it. pytest
 prints the throughput, the signal, the TX power and the bitrates at the
 end. To run one mode only, e.g. STA mode:
 

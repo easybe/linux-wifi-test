@@ -4,7 +4,10 @@ The test bed in conftest.py runs iperf3 once in each direction. These
 tests check the results.
 """
 
+import re
+
 import pytest
+from conftest import CLIENT
 
 
 @pytest.mark.parametrize("name", ["upload", "download"])
@@ -29,3 +32,20 @@ def test_signal_is_never_zero(testbed, transfers, name):
     zero = [f"{s.time} {s.station}" for s in samples if s.signal == 0]
     assert not zero, (f"{len(zero)} of {len(samples)} samples report 0 dBm: "
                       f"{', '.join(zero)}")
+
+
+@pytest.mark.parametrize("testbed", ["ap"], indirect=True)
+def test_ap_channel_13(testbed):
+    """Run the AP of the driver under test on channel 13 and join it.
+
+    Channel 13 is allowed in the country of the AP, but not in the world
+    regulatory domain.
+    """
+    default = testbed.run_check(
+        "ap", "cat /tmp/hostapd.conf.default").replace("\r", "")
+    hostapd = re.sub(r"^channel=\d+$", "channel=13", default,
+                     flags=re.MULTILINE)
+    testbed.configure(hostapd, channel=13)
+    info = testbed.run_check("ap", "iw dev wlan0 info")
+    assert "channel 13 (2472 MHz)" in info, info
+    testbed.run_check("ap", f"ping -c 5 -i 0.2 {CLIENT}")
