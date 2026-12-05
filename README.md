@@ -31,7 +31,7 @@ only the modules of its own driver.
 ## Requirements
 
 - Docker Desktop
-- Homebrew packages `qemu` and `iperf3`
+- Homebrew packages `qemu`, `iperf3` and `uv`
 - Linux source in `/Volumes/src/linux`. Set `LINUX_SRC` for another path.
 
 ## Usage
@@ -60,37 +60,43 @@ Build the ath9k_htc modules once for the client and sniffer VMs:
 
     DRIVER=ath9k_htc ./build-driver.sh
 
-Run the test:
+Run the tests:
 
-    ./run-test.sh
+    uvx pytest
 
-The results are in `out/iperf3-upload.txt` and `out/iperf3-download.txt`.
-The test also prints the AP's station statistics of each transfer and writes
-them to `out/rate-upload.txt` and `out/rate-download.txt`. They include the
+The tests start the VMs, join the AP and run iperf3 in both directions.
+They check the throughput and the signal that the driver under test
+reports. pytest prints the throughput at the end. The iperf3 results are
+in `out/iperf3-upload.txt` and `out/iperf3-download.txt`. The AP's station
+statistics of each transfer are in `out/rate-upload.txt` and
+`out/rate-download.txt`. They include the
 signal received from the station and the TX power of the AP. The TX power
 is the limit mac80211 passes to the driver, not a measured value.
 The logs of each VM are in `out/ROLE/`, e.g. the AP's console in
 `out/ap/console.log`.
 
-`CLIENT=vm` runs the test with a client VM instead of the Mac. Its station
-statistics are in `out/rate-client-upload.txt` and
-`out/rate-client-download.txt`. `SNIFFER=1` also starts a sniffer VM, which
+`--client=vm` runs the tests with a client VM instead of the Mac. Its
+station statistics are in `out/rate-client-upload.txt` and
+`out/rate-client-download.txt`. `--sniffer` also starts a sniffer VM, which
 writes the frames to `out/sniffer/capture.pcap`. `SNAPLEN` sets the bytes
 captured per frame, 256 by default. Open the capture with Wireshark. To run
 all three VMs:
 
-    CLIENT=vm SNIFFER=1 ./run-test.sh
+    uvx pytest --client=vm --sniffer
 
-With the sniffer, the test also prints the signal of the AP and the client
-at the sniffer and writes it to `out/signal-upload.txt` and
+With the sniffer, the signal of the AP and the client at the sniffer is in
+`out/signal-upload.txt` and
 `out/signal-download.txt`. To show the signal of the whole capture, run:
 
     ./sniff-signal.sh
 
-`DUT=client` makes the driver under test the client and runs the AP with
-ath9k_htc:
+`--dut=client` makes the driver under test the client and runs the AP
+with ath9k_htc:
 
-    DUT=client CLIENT=vm SNIFFER=1 ./run-test.sh
+    uvx pytest --client=vm --dut=client --sniffer
+
+`--duration` sets the seconds per iperf3 run, 30 by default. See
+`uvx pytest --help` for all options.
 
 `PEER_DRIVER` and `SNIFFER_DRIVER` select the drivers of the peer and the
 sniffer VM, ath9k_htc by default.
@@ -99,20 +105,20 @@ sniffer VM, ath9k_htc by default.
 `rtl8192cu`. Set it for both the build and the test:
 
     DRIVER=rtl8192cu ./build-driver.sh
-    DRIVER=rtl8192cu ./run-test.sh
+    DRIVER=rtl8192cu uvx pytest
 
 To test the driver of another commit, build it and pass the commit with
 `COMMIT`:
 
     ./build-driver.sh 7cd8495c0f16
-    COMMIT=7cd8495c0f16 ./run-test.sh
+    COMMIT=7cd8495c0f16 uvx pytest
 
 `ARCH` selects the architecture of the VM, `arm64` (default) or `ppc64`.
 Set it for the build and the test:
 
     ARCH=ppc64 ./build-kernel.sh
     ARCH=ppc64 ./build-rootfs.sh
-    ARCH=ppc64 ./run-test.sh
+    ARCH=ppc64 uvx pytest
 
 The ppc64 VM tests the driver on a big-endian CPU. QEMU emulates it, so it
 is much slower than the arm64 VM. Its rootfs is Debian from the ports
@@ -121,8 +127,8 @@ archive, as Alpine Linux has no big-endian PowerPC port.
 Set `HT=0` to run the AP without 802.11n. Clients then connect as 802.11g
 stations. Set `TXOP` to the TXOP limit of the AP's best effort queue in
 milliseconds, e.g. `TXOP=3.0`. The default is 0, so the adapter sends one
-frame or A-MPDU per channel access. These variables also work with
-`run-vm.sh`.
+frame or A-MPDU per channel access. These variables work for the tests
+and for `run-vm.sh`.
 
 Boot the AP VM with the console on the terminal:
 

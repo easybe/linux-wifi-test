@@ -1,2 +1,4 @@
 out/
 local.conf
+.pytest_cache/
+__pycache__/

@@ -10,7 +10,7 @@
 # out/ARCH/DRIVER-COMMIT.cpio.gz, e.g. to compare driver versions:
 #
 #     ./build-driver.sh 7cd8495c0f16
-#     COMMIT=7cd8495c0f16 ./run-test.sh
+#     COMMIT=7cd8495c0f16 uvx pytest
 #
 # The other files of the Linux tree are taken from the working tree in
 # both cases.
