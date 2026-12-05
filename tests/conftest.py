@@ -344,15 +344,16 @@ class TestBed:
         the command, see rootfs/init. The first echo ends the line of the
         prompt. The markers are built from a variable, so the command does
         not match them if it is echoed anyway. Kernel messages on the
-        console may show up in the output.
+        console may show up in the output. They may also follow a marker
+        on the same line.
         """
         self.seq += 1
         seq = self.seq
         console_send(role, f'm=WIFITEST; echo; echo "$m BEGIN {seq}"; '
                      f'{command}; echo "$m END {seq} $?"\n')
         deadline = time.monotonic() + timeout
-        pattern = re.compile(rf"^WIFITEST BEGIN {seq}\n(.*?)"
-                             rf"^WIFITEST END {seq} (\d+)$",
+        pattern = re.compile(rf"^WIFITEST BEGIN {seq}(?!\d).*?\n(.*?)"
+                             rf"^WIFITEST END {seq} (\d+)",
                              re.MULTILINE | re.DOTALL)
         while time.monotonic() < deadline:
             if m := pattern.search(console_log(role)):
