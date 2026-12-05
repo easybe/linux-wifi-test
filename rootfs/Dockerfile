@@ -54,6 +54,11 @@ RUN case $ARCH in \
 # /lib is a directory, as the driver archive of build-driver.sh has one.
 # The kernel would replace a symlink with it when unpacking the initrd.
 # Its entries link to /usr/lib, e.g. the dynamic loader of arm64.
+#
+# The kernel only accepts the regulatory database signed with the key of
+# the upstream wireless-regdb. Debian's own copy is signed with Debian's
+# key. Without a valid database, channels 12 and 13 are not allowed for
+# an AP.
 RUN cd /rootfs \
     && for d in bin sbin lib lib64; do \
         if [ -d "$d" ] && [ ! -L "$d" ]; then \
@@ -66,8 +71,8 @@ RUN cd /rootfs \
     && mkdir -p proc run sys var \
     && ln -sfn ../run var/run \
     && ln -sf busybox usr/bin/sh \
-    && ln -s regulatory.db-debian usr/lib/firmware/regulatory.db \
-    && ln -s regulatory.db.p7s-debian usr/lib/firmware/regulatory.db.p7s \
+    && ln -s regulatory.db-upstream usr/lib/firmware/regulatory.db \
+    && ln -s regulatory.db.p7s-upstream usr/lib/firmware/regulatory.db.p7s \
     && echo 'root:x:0:0:root:/root:/bin/sh' > etc/passwd \
     && echo 'nobody:x:65534:65534:nobody:/nonexistent:/bin/false' >> etc/passwd \
     && echo 'root:x:0:' > etc/group \
