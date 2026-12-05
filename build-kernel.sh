@@ -23,9 +23,11 @@ mk() {
 }
 
 mk "$DEFCONFIG"
-cd /src/linux
-scripts/kconfig/merge_config.sh -m -O "$BUILD_DIR" "$BUILD_DIR/.config" \
-    /work/kernel.config
+# merge_config.sh writes temporary files to the current directory. The
+# Linux source is read-only.
+cd "$BUILD_DIR"
+/src/linux/scripts/kconfig/merge_config.sh -m -O "$BUILD_DIR" \
+    "$BUILD_DIR/.config" /work/kernel.config
 mk olddefconfig
 
 # merge_config.sh only warns about options that did not stick.
