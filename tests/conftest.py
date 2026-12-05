@@ -276,7 +276,18 @@ class TestBed:
             wait_vm("client")
 
     def stop_vms(self):
+        """Stop the VMs of the mode and keep their console logs.
+
+        The next mode starts the VMs again, which removes the logs in
+        out/ROLE/.
+        """
         stop_vms(self.roles)
+        self.results.mkdir(parents=True, exist_ok=True)
+        for role in self.roles:
+            log = OUT / role / "console.log"
+            if log.exists():
+                (self.results / f"console-{role}.log").write_bytes(
+                    log.read_bytes())
 
     def join_mac(self):
         """Join the AP with the Mac's wifi interface.

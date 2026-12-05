@@ -91,6 +91,8 @@ The results of each mode are in `out/test-MODE/`, with MODE `ap` or `sta`:
   passes to the driver, not a measured value.
 - `signal-upload.txt` and `signal-download.txt`, the signal of the AP and
   the client at the sniffer
+- `console-ap.log` and `console-client.log`, the console logs of the AP
+  and the client VM
 
 The logs of each VM are in `out/ROLE/`, e.g. the AP's console in
 `out/ap/console.log`. The sniffer writes the frames of both modes to
