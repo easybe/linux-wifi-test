@@ -8,14 +8,14 @@ HT, TXOP and ARCH.
 
 The tests run once for each mode of the driver under test. In AP mode, it
 runs the AP. In STA mode, it runs the client VM, and the AP uses the
-driver of the peer. Each mode starts its own VMs. The results of a mode
-are in out/test-MODE/:
+driver of the peer. Each mode starts its own AP and client VM. The
+sniffer VM runs for both modes. The results of a mode are in
+out/test-MODE/:
 
 - iperf3-NAME.txt, the iperf3 output
 - rate-ROLE-NAME.txt, the station statistics of the AP and the client
   VM, see monitor-rate.sh
 - signal-NAME.txt, the signal at the sniffer, see sniff-signal.sh
-- capture.pcap, the frames the sniffer captured
 
 MODE is ap or sta. NAME is upload (client to AP) or download (AP to
 client).
@@ -24,7 +24,6 @@ client).
 import argparse
 import os
 import re
-import shutil
 import signal
 import socket
 import subprocess
@@ -49,8 +48,8 @@ def pytest_addoption(parser):
                     default=True,
                     help="start a sniffer VM, which writes "
                     "out/sniffer/capture.pcap, on by default")
-    group.addoption("--duration", type=int, default=30,
-                    help="seconds per iperf3 run, 30 by default")
+    group.addoption("--duration", type=int, default=10,
+                    help="seconds per iperf3 run, 10 by default")
     group.addoption("--wifi-if", default="en0",
                     help="wifi interface of the Mac, en0 by default")
 
@@ -122,8 +121,73 @@ class Transfer:
         return float(m.group(1)) * scale
 
 
+def console_send(role, text):
+    """Send text to the console of a VM."""
+    with socket.socket(socket.AF_UNIX) as s:
+        s.connect(str(OUT / role / "console.sock"))
+        s.sendall(text.encode())
+
+
+def console_log(role):
+    path = OUT / role / "console.log"
+    if not path.exists():
+        return ""
+    return path.read_bytes().decode(errors="replace").replace("\r", "")
+
+
+def launch_vm(role, env):
+    """Start the VM of a role in the background."""
+    subprocess.run([ROOT / "run-vm.sh", "--background"], cwd=ROOT,
+                   env=dict(env, ROLE=role), check=True)
+
+
+def wait_vm(role):
+    """Wait until the init of the VM of a role is done."""
+    # The emulated ppc64 VM needs much longer to boot than the arm64 VM.
+    deadline = time.monotonic() + 300
+    while time.monotonic() < deadline:
+        log = console_log(role)
+        if "WIFITEST READY" in log:
+            return
+        if m := re.search(r"WIFITEST FAILED.*", log):
+            pytest.fail(f"{role} VM: {m.group(0)}")
+        time.sleep(1)
+    pytest.fail(f"{role} VM not ready after 300 s. See "
+                f"out/{role}/console.log.")
+
+
+def stop_vms(roles):
+    """Run /stop in the VMs and wait up to 10 s for QEMU to exit.
+
+    /stop unloads the driver modules, so the drivers can reset the
+    adapters. QEMU is killed if it still runs after that.
+    """
+    pids = {}
+    for role in roles:
+        pidfile = OUT / role / "qemu.pid"
+        if not pidfile.exists():
+            continue
+        pids[role] = int(pidfile.read_text())
+        try:
+            console_send(role, "/stop\n")
+        except OSError:
+            pass
+    for role, pid in pids.items():
+        for _ in range(10):
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(1)
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        (OUT / role / "qemu.pid").unlink(missing_ok=True)
+
+
 class TestBed:
-    """Starts and stops the VMs and runs commands on the client."""
+    """Starts and stops the VMs of a mode and runs commands on the client."""
 
     def __init__(self, config, mode):
         self.mode = mode
@@ -138,66 +202,27 @@ class TestBed:
         self.seq = 0
         self.env = dict(os.environ, DUT=self.dut)
 
-    def console_send(self, role, text):
-        """Send text to the console of a VM."""
-        with socket.socket(socket.AF_UNIX) as s:
-            s.connect(str(OUT / role / "console.sock"))
-            s.sendall(text.encode())
+    def start_vms(self, sniffer):
+        """Start the VMs of the mode and join the AP.
 
-    def console_log(self, role):
-        path = OUT / role / "console.log"
-        if not path.exists():
-            return ""
-        return path.read_bytes().decode(errors="replace").replace("\r", "")
-
-    def start_vm(self, role):
-        """Start the VM of a role and wait until its init is done."""
-        subprocess.run([ROOT / "run-vm.sh", "--background"], cwd=ROOT,
-                       env=dict(self.env, ROLE=role), check=True)
-        self.roles.append(role)
-        # The emulated ppc64 VM needs much longer to boot than the arm64 VM.
-        deadline = time.monotonic() + 300
-        while time.monotonic() < deadline:
-            log = self.console_log(role)
-            if "WIFITEST READY" in log:
-                return
-            if m := re.search(r"WIFITEST FAILED.*", log):
-                pytest.fail(f"{role} VM: {m.group(0)}")
-            time.sleep(1)
-        pytest.fail(f"{role} VM not ready after 300 s. See "
-                    f"out/{role}/console.log.")
+        The AP boots while the sniffer VM of the session boots. The
+        sniffer is ready before the client joins, so the capture includes
+        the join.
+        """
+        launch_vm("ap", self.env)
+        self.roles.append("ap")
+        if sniffer:
+            wait_vm("sniffer")
+        wait_vm("ap")
+        if self.client == "mac":
+            self.join_mac()
+        else:
+            launch_vm("client", self.env)
+            self.roles.append("client")
+            wait_vm("client")
 
     def stop_vms(self):
-        """Run /stop in each VM and wait up to 10 s for QEMU to exit.
-
-        /stop unloads the driver modules, so the drivers can reset the
-        adapters. QEMU is killed if it still runs after that.
-        """
-        pids = {}
-        for role in self.roles:
-            pidfile = OUT / role / "qemu.pid"
-            if not pidfile.exists():
-                continue
-            pids[role] = int(pidfile.read_text())
-            try:
-                self.console_send(role, "/stop\n")
-            except OSError:
-                pass
-        for role, pid in pids.items():
-            for _ in range(10):
-                try:
-                    os.kill(pid, 0)
-                except ProcessLookupError:
-                    break
-                time.sleep(1)
-            try:
-                os.kill(pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-            (OUT / role / "qemu.pid").unlink(missing_ok=True)
-        capture = OUT / "sniffer" / "capture.pcap"
-        if "sniffer" in pids and capture.exists():
-            shutil.copy(capture, self.results)
+        stop_vms(self.roles)
 
     def join_mac(self):
         """Join the AP with the Mac's wifi interface.
@@ -224,13 +249,13 @@ class TestBed:
         """
         self.seq += 1
         seq = self.seq
-        self.console_send("client", f'm=WIFITEST; echo "$m BEGIN {seq}"; '
+        console_send("client", f'm=WIFITEST; echo "$m BEGIN {seq}"; '
                           f'{command}; echo "$m END {seq}"\n')
         deadline = time.monotonic() + timeout
         pattern = re.compile(rf"^WIFITEST BEGIN {seq}\n(.*?)"
                              rf"^WIFITEST END {seq}$", re.MULTILINE | re.DOTALL)
         while time.monotonic() < deadline:
-            if m := pattern.search(self.console_log("client")):
+            if m := pattern.search(console_log("client")):
                 return m.group(1)
             time.sleep(1)
         pytest.fail("No result from the client VM. See "
@@ -242,7 +267,7 @@ class TestBed:
 
     def vm_mac(self, role):
         """Return the MAC address of wlan0 that init printed on the console."""
-        m = re.search(r"^\taddr (\S+)", self.console_log(role),
+        m = re.search(r"^\taddr (\S+)", console_log(role),
                       re.MULTILINE)
         return m.group(1) if m else None
 
@@ -295,23 +320,32 @@ class TestBed:
         return Transfer(name, output, stations, start, end, names, sig)
 
 
+@pytest.fixture(scope="session")
+def sniffer_vm(pytestconfig):
+    """Start the sniffer VM, which runs for both modes.
+
+    Returns whether there is a sniffer. The VM is not waited for here, so
+    it boots while the AP of the first mode boots.
+    """
+    if not pytestconfig.getoption("sniffer"):
+        yield False
+        return
+    launch_vm("sniffer", os.environ)
+    try:
+        yield True
+    finally:
+        stop_vms(["sniffer"])
+
+
 @pytest.fixture(scope="session", params=["ap", "sta"])
-def testbed(request, pytestconfig):
+def testbed(request, pytestconfig, sniffer_vm):
     """Start the VMs of a mode and join the AP. Stop the VMs at the end."""
     bed = TestBed(pytestconfig, request.param)
     if bed.mode == "sta" and bed.client != "vm":
         pytest.skip("STA mode needs a client VM")
     bed.results.mkdir(parents=True, exist_ok=True)
     try:
-        bed.start_vm("ap")
-        # The sniffer starts before the client, so the capture includes the
-        # join.
-        if bed.sniffer:
-            bed.start_vm("sniffer")
-        if bed.client == "mac":
-            bed.join_mac()
-        else:
-            bed.start_vm("client")
+        bed.start_vms(sniffer_vm)
         yield bed
     finally:
         bed.stop_vms()
