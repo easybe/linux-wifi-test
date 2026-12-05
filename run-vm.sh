@@ -10,11 +10,12 @@
 # - client, joins the AP with the address 192.168.50.2
 # - sniffer, captures the frames on the AP's channel
 #
-# All roles use the same kernel and initramfs. The AP uses the driver
-# under test, selected by DRIVER and COMMIT, see driver.sh. The client and
-# the sniffer use CLIENT_DRIVER and SNIFFER_DRIVER, ath9k_htc by default.
-# If the client and the sniffer use the same driver, the client takes the
-# first matching adapter and the sniffer the last one.
+# All roles use the same kernel and initramfs. DUT selects the role of the
+# driver under test, ap (default) or client. That VM uses DRIVER and
+# COMMIT, see driver.sh. Its peer, the other one of AP and client, uses
+# PEER_DRIVER. The sniffer uses SNIFFER_DRIVER. Both are ath9k_htc by
+# default. If the peer and the sniffer use the same driver, the peer takes
+# the first matching adapter and the sniffer the last one.
 #
 # With HT=0, the AP runs without 802.11n, so clients connect as 802.11g
 # stations. TXOP sets the TXOP limit of the AP's best effort queue in
@@ -39,16 +40,26 @@ cd "$(dirname "$0")"
 
 LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
 ROLE=${ROLE:-ap}
+DUT=${DUT:-ap}
 
-# The client and the sniffer always use the driver of the working tree.
+case $DUT in
+ap|client)
+    ;;
+*)
+    echo "Unknown DUT role $DUT. Use ap or client." >&2
+    exit 1
+    ;;
+esac
+
+# The peer and the sniffer always use the driver of the working tree.
 pick=
 case $ROLE in
-ap)
-    ;;
-client)
-    DRIVER=${CLIENT_DRIVER:-ath9k_htc}
-    COMMIT=
-    pick=--first
+ap|client)
+    if [ "$ROLE" != "$DUT" ]; then
+        DRIVER=${PEER_DRIVER:-ath9k_htc}
+        COMMIT=
+        pick=--first
+    fi
     ;;
 sniffer)
     DRIVER=${SNIFFER_DRIVER:-ath9k_htc}

@@ -8,6 +8,9 @@
 # - mac (default), the Mac's wifi interface WIFI_IF
 # - vm, a client VM, see run-vm.sh
 #
+# DUT selects the role of the driver under test, ap (default) or client.
+# DUT=client needs CLIENT=vm, see run-vm.sh.
+#
 # With SNIFFER=1, a sniffer VM captures the frames of the test to
 # out/sniffer/capture.pcap.
 
@@ -16,6 +19,7 @@ set -eu
 cd "$(dirname "$0")"
 
 CLIENT=${CLIENT:-mac}
+DUT=${DUT:-ap}
 SNIFFER=${SNIFFER:-0}
 WIFI_IF=${WIFI_IF:-en0}
 SSID=rtl8xxxu-test
@@ -36,6 +40,11 @@ vm)
     exit 1
     ;;
 esac
+
+if [ "$DUT" = client ] && [ "$CLIENT" != vm ]; then
+    echo "DUT=client needs CLIENT=vm." >&2
+    exit 1
+fi
 
 # Sends text to the console of a VM.
 console_send() {

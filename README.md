@@ -10,14 +10,15 @@ interface or a client VM. A sniffer VM can capture the frames on the AP's
 channel.
 
 All VMs run the same kernel and initramfs. The kernel parameter
-`wifitest.role` selects the role. Each VM gets its own USB adapter. The AP
-VM uses the driver under test. The client and sniffer VMs use ath9k_htc
-with an AR9271 adapter each.
+`wifitest.role` selects the role. Each VM gets its own USB adapter. By
+default, the AP VM uses the driver under test. With a client VM, the driver
+under test can also be the client. Its peer and the sniffer VM use
+ath9k_htc with an AR9271 adapter each.
 
 `run-vm.sh` picks the connected USB adapter that the driver of the VM
-supports, based on the driver's device table. If the client and the sniffer
-use the same driver, the client takes the first adapter and the sniffer
-the last one, ordered by USB port. Set `USB_VENDOR` and `USB_PRODUCT`, and
+supports, based on the driver's device table. If the peer and the sniffer
+use the same driver, the peer takes the first adapter and the sniffer the
+last one, ordered by USB port. Set `USB_VENDOR` and `USB_PRODUCT`, and
 optionally `USB_PORT`, to pick an adapter by hand. Untested devices are enabled with
 `CONFIG_RTL8XXXU_UNTESTED`. All drivers are built as modules. Each VM loads
 only the modules of its own driver.
@@ -71,8 +72,13 @@ also starts a sniffer VM, which writes the frames to
 
     CLIENT=vm SNIFFER=1 ./run-test.sh
 
-`CLIENT_DRIVER` and `SNIFFER_DRIVER` select the drivers of the client and
-sniffer VMs, ath9k_htc by default.
+`DUT=client` makes the driver under test the client and runs the AP with
+ath9k_htc:
+
+    DUT=client CLIENT=vm SNIFFER=1 ./run-test.sh
+
+`PEER_DRIVER` and `SNIFFER_DRIVER` select the drivers of the peer and the
+sniffer VM, ath9k_htc by default.
 
 `DRIVER` selects the driver under test, `rtl8xxxu` (default) or
 `rtl8192cu`. Set it for both the build and the test:
