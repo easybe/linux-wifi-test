@@ -46,6 +46,9 @@ SERVER = "192.168.50.1"
 CLIENT = "192.168.50.2"
 # The channel in rootfs/hostapd.conf.
 CHANNEL = 6
+# A kernel message on the console, e.g. "[  173.776550] iw (152) used
+# greatest stack depth: 12056 bytes left".
+KERNEL_MESSAGE = re.compile(r"\[ *\d+\.\d+\] [^\n]*\n")
 # The results of the transfers by mode, see transfers().
 TRANSFERS = pytest.StashKey[dict]()
 
@@ -343,20 +346,21 @@ class TestBed:
         Returns the exit status and the output. The console does not echo
         the command, see rootfs/init. The first echo ends the line of the
         prompt. The markers are built from a variable, so the command does
-        not match them if it is echoed anyway. Kernel messages on the
-        console may show up in the output. They may also follow a marker
-        on the same line.
+        not match them if it is echoed anyway. Kernel messages can show up
+        anywhere in the console output, even within a line of the shell.
+        They are removed before the markers are searched.
         """
         self.seq += 1
         seq = self.seq
         console_send(role, f'm=WIFITEST; echo; echo "$m BEGIN {seq}"; '
                      f'{command}; echo "$m END {seq} $?"\n')
         deadline = time.monotonic() + timeout
-        pattern = re.compile(rf"^WIFITEST BEGIN {seq}(?!\d).*?\n(.*?)"
-                             rf"^WIFITEST END {seq} (\d+)",
+        pattern = re.compile(rf"^WIFITEST BEGIN {seq}\n(.*?)"
+                             rf"^WIFITEST END {seq} (\d+)$",
                              re.MULTILINE | re.DOTALL)
         while time.monotonic() < deadline:
-            if m := pattern.search(console_log(role)):
+            log = KERNEL_MESSAGE.sub("", console_log(role))
+            if m := pattern.search(log):
                 return int(m.group(2)), m.group(1)
             time.sleep(0.2)
         pytest.fail(f"No result from the {role} VM after {timeout} s. See "
