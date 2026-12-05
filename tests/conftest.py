@@ -98,7 +98,9 @@ class Transfer:
 
     name: str
     iperf3: str
-    # Lines of the stations.log of each role during the transfer.
+    # Station samples of each VM role during the transfer. They are read
+    # right after the transfer, because the VMs of the next mode overwrite
+    # stations.log.
     stations: dict
     start: int
     end: int
@@ -109,9 +111,7 @@ class Transfer:
 
     def samples(self, role):
         """Return the station samples of a role during the transfer."""
-        start, end = self.stations[role]
-        lines = (OUT / role / "stations.log").read_text().splitlines()
-        return station_samples(lines[start:end])
+        return self.stations[role]
 
     def receiver_mbits(self):
         """Return the throughput on the receiver side in Mbit/s."""
@@ -262,7 +262,7 @@ class TestBed:
     def iperf3(self, name, *args):
         """Run iperf3 and write the results of the transfer."""
         vm_roles = ["ap"] + (["client"] if self.client == "vm" else [])
-        stations = {role: [self.stations_lines(role)] for role in vm_roles}
+        first = {role: self.stations_lines(role) for role in vm_roles}
         start = int(time.time())
         command = ["iperf3", "-c", SERVER, "-t", str(self.duration), *args]
         if self.client == "mac":
@@ -271,13 +271,15 @@ class TestBed:
         else:
             output = self.client_run(" ".join(command), self.duration + 60)
         end = int(time.time())
+        stations = {}
         for role in vm_roles:
-            stations[role].append(self.stations_lines(role))
+            lines = (OUT / role / "stations.log").read_text().splitlines()
+            stations[role] = station_samples(lines[first[role]:])
         (self.results / f"iperf3-{name}.txt").write_text(output)
 
         for role in vm_roles:
             rate = subprocess.run(
-                [ROOT / "monitor-rate.sh", "--since", str(stations[role][0])],
+                [ROOT / "monitor-rate.sh", "--since", str(first[role])],
                 env=dict(os.environ, ROLE=role), capture_output=True,
                 text=True, check=True).stdout
             (self.results / f"rate-{role}-{name}.txt").write_text(rate)
