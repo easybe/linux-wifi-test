@@ -46,6 +46,8 @@ fi | awk '
         last_failed[sta] = failed
         sta = ""
     }
+    # The virtio console ends the lines with CR LF.
+    { sub(/\r$/, "") }
     # Skips the lines before the first complete sample.
     !started && !/^time:/ { next }
     /^time:/ { flush(); t = $2; started = 1 }
