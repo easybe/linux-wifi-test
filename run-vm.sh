@@ -63,12 +63,14 @@ esac
 
 # The peer and the sniffer always use the driver of the working tree.
 pick=
+use="driver under test"
 case $ROLE in
 ap|client)
     if [ "$ROLE" != "$DUT" ]; then
         DRIVER=${PEER_DRIVER:-ath9k_htc}
         COMMIT=
         pick=--first
+        use=peer
     fi
     if [ -n "${SNIFFER_PORT:-}" ]; then
         pick="$pick --exclude $SNIFFER_PORT"
@@ -77,6 +79,7 @@ ap|client)
 sniffer)
     DRIVER=${SNIFFER_DRIVER:-ath9k_htc}
     COMMIT=
+    use=
     if [ -n "${SNIFFER_PORT:-}" ]; then
         pick="--port $SNIFFER_PORT"
     else
@@ -93,7 +96,12 @@ esac
 # Set USB_VENDOR and USB_PRODUCT to skip the detection. USB_PORT is
 # optional then.
 if [ -z "${USB_VENDOR:-}" ] || [ -z "${USB_PRODUCT:-}" ]; then
-    ids=$(./detect-adapter.py $pick "$LINUX_SRC/$DRIVER_IDS")
+    case $ROLE in
+    ap) vm=AP ;;
+    *) vm=$ROLE ;;
+    esac
+    ids=$(./detect-adapter.py $pick \
+        --purpose "the $vm VM ($DRIVER${use:+, $use})" "$LINUX_SRC/$DRIVER_IDS")
     read -r USB_VENDOR USB_PRODUCT USB_BUS USB_PORT <<EOF
 $ids
 EOF

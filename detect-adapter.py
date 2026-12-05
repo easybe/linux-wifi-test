@@ -10,12 +10,13 @@ rtl8xxxu, rtl8192cu and ath9k_htc are understood.
 Without options, exactly one device must match. With --first or --last,
 it picks the first or last matching device, ordered by USB location.
 This selects one of two identical adapters. --port only considers the
-device on the given port, --exclude ignores it.
+device on the given port, --exclude ignores it. --purpose adds what the
+adapter is used for to the message about the chosen adapter.
 
 Usage:
 
     detect-adapter.py [--first | --last] [--port PORT] [--exclude PORT]
-        DEVICE_TABLE_SOURCE
+        [--purpose TEXT] DEVICE_TABLE_SOURCE
 """
 
 import argparse
@@ -104,6 +105,7 @@ def main():
                        const="last")
     parser.add_argument("--port")
     parser.add_argument("--exclude")
+    parser.add_argument("--purpose")
     parser.add_argument("source")
     args = parser.parse_args()
 
@@ -124,7 +126,9 @@ def main():
                  f"USB_PRODUCT and USB_PORT to pick one:\n{names}")
     location, vendor, product, name = found[-1 if args.pick == "last" else 0]
     bus, port = bus_and_port(location)
-    print(f"Using {name} on {where_text(location)}", file=sys.stderr)
+    purpose = f" for {args.purpose}" if args.purpose else ""
+    print(f"Using {name} on {where_text(location)}{purpose}",
+          file=sys.stderr)
     print(f"0x{vendor:04x} 0x{product:04x} {bus} {port}")
 
 
