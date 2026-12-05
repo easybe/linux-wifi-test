@@ -13,11 +13,16 @@ cd "$(dirname "$0")"
 
 IMAGE=rtl8xxxu-build
 CONTAINER=rtl8xxxu-build
+
+# local.conf may set LINUX_SRC, see local.conf.example.
+if [ -f local.conf ]; then
+    . ./local.conf
+fi
 LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
 
 # Docker creates a missing bind mount source as an empty directory.
 if [ ! -f "$LINUX_SRC/Makefile" ]; then
-    echo "No Linux source in $LINUX_SRC. Set LINUX_SRC." >&2
+    echo "No Linux source in $LINUX_SRC. Set LINUX_SRC in local.conf." >&2
     exit 1
 fi
 
