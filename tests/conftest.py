@@ -45,7 +45,7 @@ OUT = ROOT / "out"
 SERVER = "192.168.50.1"
 CLIENT = "192.168.50.2"
 # The channel in rootfs/hostapd.conf.
-CHANNEL = 6
+CHANNEL = 11
 # A kernel message on the console, e.g. "[  173.776550] iw (152) used
 # greatest stack depth: 12056 bytes left".
 KERNEL_MESSAGE = re.compile(r"\[ *\d+\.\d+\] [^\n]*\n")
