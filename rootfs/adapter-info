@@ -26,6 +26,7 @@ adapter_info() {
     usb=${intf%/*}
     echo "Adapter details:"
     echo "Kernel: $(uname -r)"
+    echo "Machine: $(uname -m)"
     echo "Driver: $(basename "$(readlink "$intf/driver")")"
     for f in manufacturer product serial idVendor idProduct bcdDevice \
         version speed devpath; do

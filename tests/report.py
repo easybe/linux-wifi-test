@@ -164,14 +164,16 @@ def write_report(directory, config, results, docs, statistics, out, start):
             if config.getoption("sniffer") else None)
     if info:
         adapters.append(("Sniffer VM", "sniffer", info))
+    machine = "-"
     for _, _, info in adapters:
         kernel = info.get("Kernel", kernel)
+        machine = info.get("Machine", machine)
     settings = [
         ("Driver under test", os.environ.get("DRIVER", "rtl8xxxu")),
         ("Commit of the driver", os.environ.get("COMMIT") or
          "the kernel's own"),
         ("Kernel", kernel),
-        ("Architecture", os.environ.get("ARCH", "arm64")),
+        ("Machine", machine),
         ("802.11n", "off" if os.environ.get("HT") == "0" else "on"),
         ("TXOP limit", os.environ.get("TXOP") or "0"),
         ("Seconds per iperf3 run", str(config.getoption("duration"))),

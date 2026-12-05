@@ -1,7 +1,7 @@
 # rtl8xxxu test setup
 
 Tests the rtl8xxxu wifi driver with a USB wifi adapter in QEMU VMs. The
-VMs run on an Apple Silicon Mac or a Linux host. An AP VM and a client VM
+VMs run on a Mac or a Linux host. An AP VM and a client VM
 run iperf3 in both directions. A sniffer VM captures the frames. The
 driver under test runs either the AP or the client. Its peer and the
 sniffer use ath9k_htc with an AR9271 adapter each.
@@ -43,7 +43,8 @@ The environment variables select the setup. Set them for the build and
 the test.
 
 - `DRIVER`: driver under test, `rtl8xxxu` (default) or `rtl8192cu`
-- `ARCH`: VM architecture, `arm64` (default) or `ppc64`
+- `ARCH`: VM architecture, `arm64`, `amd64` or `ppc64`. The default is
+  the architecture of the host. `local.conf` may also set it.
 - `COMMIT`: driver commit, passed to `./build-driver.sh` as an argument
 
 Boot a single VM with the console on the terminal:

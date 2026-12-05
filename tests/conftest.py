@@ -146,7 +146,7 @@ def launch_vm(role, env):
 
 def wait_vm(role):
     """Wait until the init of the VM of a role is done."""
-    # The emulated ppc64 VM needs much longer to boot than the arm64 VM.
+    # An emulated VM needs much longer to boot than a native one.
     deadline = time.monotonic() + 300
     while time.monotonic() < deadline:
         log = console_log(role)

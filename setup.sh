@@ -29,6 +29,7 @@ fi
 docker build -t "$IMAGE" docker
 
 docker volume create rtl8xxxu-build >/dev/null
+docker volume create rtl8xxxu-build-amd64 >/dev/null
 docker volume create rtl8xxxu-build-ppc64 >/dev/null
 docker volume create rtl8xxxu-ccache >/dev/null
 
@@ -42,6 +43,7 @@ case "$state" in
             -v "$LINUX_SRC":/src/linux:ro \
             -v "$PWD":/work \
             -v rtl8xxxu-build:/build \
+            -v rtl8xxxu-build-amd64:/build-amd64 \
             -v rtl8xxxu-build-ppc64:/build-ppc64 \
             -v rtl8xxxu-ccache:/ccache \
             "$IMAGE" sleep infinity >/dev/null

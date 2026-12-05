@@ -1,9 +1,13 @@
-# Settings of this machine, sourced by setup.sh and run-vm.sh. Copy this
+# Settings of this machine, sourced by the build and run scripts. Copy this
 # file to local.conf and change the settings. local.conf is not tracked by
 # git. The form VAR=${VAR:-value} lets the environment override a setting.
 
 # The Linux source tree, mounted read-only into the build container.
 LINUX_SRC=${LINUX_SRC:-$HOME/src/linux}
+
+# The architecture of the VMs, arm64, amd64 or ppc64. Without it, the VMs
+# have the architecture of the host. See arch.sh.
+#ARCH=${ARCH:-ppc64}
 
 # The next settings name the USB adapter of each VM.
 #
