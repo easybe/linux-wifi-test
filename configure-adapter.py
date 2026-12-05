@@ -109,7 +109,7 @@ def main():
             path = port_path(lib, dev)
             if port is not None and path != port:
                 continue
-            configure(lib, dev, f"0x{vendor:04x}:0x{product:04x} on port {path}")
+            configure(lib, dev, f"the adapter on USB port {path}")
     finally:
         lib.libusb_free_device_list(devs, 1)
         lib.libusb_exit(ctx)
