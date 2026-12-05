@@ -121,10 +121,12 @@ smart-garden-gateway-public repository. To run only them:
 
     uv run pytest tests/test_sta.py -k test_sta_
 
-At the end, pytest writes a test report to `out/report.md`. It lists the
+At the end, pytest writes a test report to `results/`. It lists the
 setup, the adapters of all VMs, what each test checks, the result of
-each test and the statistics. The reports of past runs are in
-`results/`, named by date, name and USB ID of the adapter under test.
+each test and the statistics. The file is named by the date and time of
+the run, the chip and the USB ID of the adapter under test, e.g.
+`2026-12-05-1012-rtl8188cu-2001-3308.md`. Commit the reports worth
+keeping.
 
 The results of each mode are in `out/test-MODE/`, with MODE `ap` or `sta`:
 

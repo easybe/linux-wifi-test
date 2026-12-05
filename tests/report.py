@@ -1,8 +1,10 @@
 """Test report of a run.
 
 conftest.py collects the results of the tests and calls write_report() at
-the end of the run. The report in out/report.md lists the setup, the adapters,
-what the tests cover and the result of each test.
+the end of the run. The report lists the setup, the adapters, what the
+tests cover and the result of each test. It is written to results/, named
+by the date and time of the run, the chip and the USB ID of the adapter
+under test, e.g. 2026-12-05-1012-rtl8188cu-2001-3308.md.
 """
 
 import os
@@ -113,8 +115,21 @@ def counts(results):
     return ", ".join(f"{n} {outcome}" for outcome, n in counted.items())
 
 
-def write_report(path, config, results, docs, statistics, out, start):
-    """Write the report of the run to path.
+def report_name(start, dut):
+    """Return the file name of the report.
+
+    dut is the details of the adapter under test, or None.
+    """
+    if not dut:
+        return f"{start:%Y-%m-%d-%H%M}.md"
+    chip = dut["chip"].split()[0].lower() if dut["chip"] != "-" else ""
+    usb_id = f"{dut.get('USB idVendor', '')}-{dut.get('USB idProduct', '')}"
+    return "-".join(filter(None, [f"{start:%Y-%m-%d-%H%M}", chip,
+                                  usb_id.strip("-")])) + ".md"
+
+
+def write_report(directory, config, results, docs, statistics, out, start):
+    """Write the report of the run to directory and return its path.
 
     results are the Result objects, docs the first docstring line of each
     test function and statistics the lines of the wifi statistics.
@@ -133,15 +148,20 @@ def write_report(path, config, results, docs, statistics, out, start):
         "| --- | --- |",
     ]
     kernel = "-"
+    # The logs of a mode that did not run are from an earlier run.
+    modes = {r.mode for r in results}
     adapters = []
     for mode in ("ap", "sta"):
+        if mode not in modes:
+            continue
         for role in ("ap", "client"):
             info = adapter(out / f"test-{mode}" / f"console-{role}.log")
             if info:
                 vm = "AP VM" if role == "ap" else "client VM"
                 adapters.append((f"{MODE_NAMES[mode]}, {vm}",
                                  USES[(mode, role)], info))
-    info = adapter(out / "sniffer" / "console.log")
+    info = (adapter(out / "sniffer" / "console.log")
+            if config.getoption("sniffer") else None)
     if info:
         adapters.append(("Sniffer VM", "sniffer", info))
     for _, _, info in adapters:
@@ -222,4 +242,9 @@ def write_report(path, config, results, docs, statistics, out, start):
          "`out/sniffer/capture.pcap`."),
         "",
     ]
+    dut = next((info for _, use, info in adapters
+                if use == "driver under test"), None)
+    directory.mkdir(exist_ok=True)
+    path = directory / report_name(start, dut)
     path.write_text("\n".join(lines))
+    return path

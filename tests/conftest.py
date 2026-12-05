@@ -563,8 +563,8 @@ def pytest_terminal_summary(terminalreporter, config):
         for line in lines:
             terminalreporter.write_line(line)
     if RESULTS:
-        path = OUT / "report.md"
-        write_report(path, config, RESULTS.values(), DOCS, lines, OUT, START)
+        path = write_report(ROOT / "results", config, RESULTS.values(), DOCS,
+                            lines, OUT, START)
         terminalreporter.write_line(f"Test report: {path.relative_to(ROOT)}")
 
 
