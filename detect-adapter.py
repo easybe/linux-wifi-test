@@ -17,13 +17,15 @@ Without --device, exactly one device must match. With --first or
 --last, it picks the first or last matching device, ordered by bus and
 port. This selects one of two identical adapters. --purpose adds what the
 adapter is used for to the message about the chosen adapter. --list
-prints all USB devices with their names.
+prints all USB devices with their names. --udev prints a udev rule for
+each device in the device tables, see udev-rules.sh.
 
 Usage:
 
     detect-adapter.py [--first | --last] [--device NAME] [--exclude NAME]
         [--purpose TEXT] DEVICE_TABLE_SOURCE
     detect-adapter.py --list
+    detect-adapter.py --udev DEVICE_TABLE_SOURCE...
 """
 
 import argparse
@@ -150,18 +152,28 @@ def main():
     parser.add_argument("--exclude", action="append", default=[])
     parser.add_argument("--purpose")
     parser.add_argument("--list", action="store_true")
-    parser.add_argument("source", nargs="?")
+    parser.add_argument("--udev", action="store_true")
+    parser.add_argument("source", nargs="*")
     args = parser.parse_args()
+
+    if args.udev:
+        ids = set().union(*(driver_ids(s) for s in args.source))
+        for vendor, product in sorted(ids):
+            print(f'SUBSYSTEM=="usb", ATTR{{idVendor}}=="{vendor:04x}", '
+                  f'ATTR{{idProduct}}=="{product:04x}", MODE="0660", '
+                  f'GROUP="plugdev"')
+        return
 
     devices = sorted(usb_devices(), key=lambda d: (d[0], port_key(d[1])))
     if args.list:
         for bus, port, vendor, product, name in devices:
             print(f"{bus}-{port}\t{vendor:04x}:{product:04x}\t{name}")
         return
-    if not args.source:
-        parser.error("the device table source is missing")
+    if len(args.source) != 1:
+        parser.error("give one device table source")
+    source = args.source[0]
 
-    ids = driver_ids(args.source)
+    ids = driver_ids(source)
     found = [d for d in devices if d[2:4] in ids
              and f"{d[0]}-{d[1]}" not in args.exclude]
     if args.device:
@@ -169,7 +181,7 @@ def main():
     if not found:
         where = f" {args.device}" if args.device else ""
         sys.exit(f"No USB wifi adapter{where} found that is in the device "
-                 f"table in {args.source}.")
+                 f"table in {source}.")
     if len(found) > 1 and args.pick is None:
         names = "\n".join(f"  {n} on {where_text(b, p)}"
                            for b, p, _, _, n in found)

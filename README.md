@@ -11,7 +11,9 @@ sniffer use ath9k_htc with an AR9271 adapter each.
 - Linux source in `~/src/linux`. Set `LINUX_SRC` for another path.
 - Docker, QEMU and `uv`. On Linux also `tcpdump`.
 - On Linux, read and write access to the USB adapters, and the drivers of
-  the adapters blacklisted on the host.
+  the adapters blacklisted on the host. `./udev-rules.sh` prints udev
+  rules that give the group `plugdev` access to all adapters of the
+  drivers. Its header shows how to install them.
 
 ## Setup
 
