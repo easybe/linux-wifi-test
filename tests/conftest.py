@@ -22,6 +22,7 @@ import signal
 import socket
 import subprocess
 import time
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -50,6 +51,43 @@ def pytest_addoption(parser):
 
 
 @dataclass
+class Sample:
+    """Statistics of one station in one second of stations.log."""
+
+    time: str
+    station: str
+    txpower: str
+    signal: int | None = None
+    tx: str = ""
+    rx: str = ""
+
+
+def station_samples(lines):
+    """Return the samples in stations.log lines."""
+    samples = []
+    t = txpower = None
+    for line in lines:
+        line = line.rstrip("\r")
+        key, _, value = line.strip().partition(":")
+        value = value.strip()
+        if line.startswith("time:"):
+            t = value
+        elif line.startswith("txpower:"):
+            txpower = value or "-"
+        elif line.startswith("Station "):
+            samples.append(Sample(t, line.split()[1], txpower))
+        elif not samples:
+            continue
+        elif key == "signal":
+            samples[-1].signal = int(value.split()[0])
+        elif key == "tx bitrate":
+            samples[-1].tx = value
+        elif key == "rx bitrate":
+            samples[-1].rx = value
+    return samples
+
+
+@dataclass
 class Transfer:
     """Results of one iperf3 run."""
 
@@ -59,6 +97,16 @@ class Transfer:
     stations: dict
     start: int
     end: int
+    # Names of the MAC addresses, e.g. ap and client.
+    names: dict
+    # Output of sniff-signal.sh, empty without a sniffer.
+    sniffed: str = ""
+
+    def samples(self, role):
+        """Return the station samples of a role during the transfer."""
+        start, end = self.stations[role]
+        lines = (OUT / role / "stations.log").read_text().splitlines()
+        return station_samples(lines[start:end])
 
     def receiver_mbits(self):
         """Return the throughput on the receiver side in Mbit/s."""
@@ -225,13 +273,16 @@ class TestBed:
                 env=dict(os.environ, ROLE=role), capture_output=True,
                 text=True, check=True).stdout
             (OUT / f"rate-{suffix}.txt").write_text(rate)
+        names = self.sniffer_names()
+        sig = ""
         if self.sniffer:
             sig = subprocess.run(
                 [ROOT / "sniff-signal.sh", "--between", str(start), str(end),
-                 *self.sniffer_names()],
+                 *names],
                 capture_output=True, text=True, check=True).stdout
             (OUT / f"signal-{name}.txt").write_text(sig)
-        return Transfer(name, output, stations, start, end)
+        names = dict(reversed(n.split("=", 1)) for n in names)
+        return Transfer(name, output, stations, start, end, names, sig)
 
 
 @pytest.fixture(scope="session")
@@ -276,9 +327,58 @@ def pytest_terminal_summary(terminalreporter, config):
         "upload": "Mac to VM" if client == "mac" else "Client to AP",
         "download": "VM to Mac" if client == "mac" else "AP to client",
     }
-    terminalreporter.section("throughput")
+    write = terminalreporter.write_line
+    terminalreporter.section("wifi statistics")
     for name, transfer in results.items():
         mbits = transfer.receiver_mbits()
         value = f"{mbits:.1f} Mbit/s" if mbits is not None else "no result"
-        terminalreporter.write_line(f"{labels[name]}: {value} "
-                                    f"(out/iperf3-{name}.txt)")
+        write(f"{labels[name]}: {value} (out/iperf3-{name}.txt)")
+        for role in transfer.stations:
+            for line in station_summary(transfer, role):
+                write(f"    {line}")
+        for line in sniffer_summary(transfer):
+            write(f"    {line}")
+
+
+def most_common(values):
+    values = [v for v in values if v]
+    return Counter(values).most_common(1)[0][0] if values else "-"
+
+
+def station_summary(transfer, role):
+    """Return one line per station that the VM of a role reports.
+
+    Samples with a signal of 0 dBm are left out of the signal range and
+    counted separately.
+    """
+    by_station = {}
+    for s in transfer.samples(role):
+        by_station.setdefault(s.station, []).append(s)
+    lines = []
+    for station, samples in by_station.items():
+        name = transfer.names.get(station, station)
+        signals = [s.signal for s in samples if s.signal]
+        zero = sum(s.signal == 0 for s in samples)
+        if signals:
+            signal = (f"signal {min(signals)}/"
+                      f"{sum(signals) / len(signals):.0f}/{max(signals)} dBm "
+                      f"min/avg/max")
+        else:
+            signal = "no signal"
+        lines.append(
+            f"{role} hears {name}: {signal}, {zero} of {len(samples)} "
+            f"at 0 dBm, tx power {most_common(s.txpower for s in samples)}, "
+            f"tx {most_common(s.tx for s in samples)}, "
+            f"rx {most_common(s.rx for s in samples)}")
+    return lines
+
+
+def sniffer_summary(transfer):
+    """Return the totals of sniff-signal.sh as one line per transmitter."""
+    lines = []
+    for line in transfer.sniffed.splitlines():
+        f = line.split()
+        if f and f[0] == "total":
+            lines.append(f"sniffer hears {f[2]}: {f[3]} frames, signal "
+                         f"{f[6]}/{f[4]}/{f[8]} dBm min/avg/max")
+    return lines

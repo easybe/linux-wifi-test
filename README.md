@@ -66,7 +66,7 @@ Run the tests:
 
 The tests start the VMs, join the AP and run iperf3 in both directions.
 They check the throughput and the signal that the driver under test
-reports. pytest prints the throughput at the end. The iperf3 results are
+reports. pytest prints the throughput, the signal, the TX power and the bitrates at the end. The iperf3 results are
 in `out/iperf3-upload.txt` and `out/iperf3-download.txt`. The AP's station
 statistics of each transfer are in `out/rate-upload.txt` and
 `out/rate-download.txt`. They include the
