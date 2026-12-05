@@ -7,14 +7,25 @@ device with only one configuration. It then claims no interface, and all
 bulk transfers stall. This script sets configuration 1 on each matching
 device that has none. It uses Homebrew's libusb, which QEMU uses as well.
 
+With --reboot, it instead reboots the firmware of an AR9271 after QEMU
+has exited, the way ath9k_htc does when it unloads. Without it, the
+firmware keeps running, and ath9k_htc in the next VM cannot start the
+adapter. The adapter keeps its USB address.
+
 Usage:
 
-    configure-adapter.py VENDOR PRODUCT [PORT]
+    configure-adapter.py [--reboot] VENDOR PRODUCT [PORT]
 """
 
+import argparse
 import ctypes
 import ctypes.util
 import sys
+
+# The endpoint of ath9k_htc's register writes, USB_REG_OUT_PIPE, and its
+# reboot command.
+AR9271_REG_OUT = 0x04
+AR9271_REBOOT = b"\xff\xff\xff\xff"
 
 
 class DeviceDescriptor(ctypes.Structure):
@@ -52,6 +63,11 @@ def load_libusb():
     lib.libusb_get_configuration.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
     lib.libusb_set_configuration.argtypes = [ctypes.c_void_p, ctypes.c_int]
     lib.libusb_close.argtypes = [ctypes.c_void_p]
+    lib.libusb_claim_interface.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    lib.libusb_release_interface.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    lib.libusb_interrupt_transfer.argtypes = [
+        ctypes.c_void_p, ctypes.c_uint8, ctypes.c_char_p, ctypes.c_int,
+        ctypes.POINTER(ctypes.c_int), ctypes.c_uint]
     lib.libusb_free_device_list.argtypes = [ctypes.c_void_p, ctypes.c_int]
     lib.libusb_exit.argtypes = [ctypes.c_void_p]
     return lib
@@ -85,33 +101,71 @@ def configure(lib, dev, name):
         lib.libusb_close(handle)
 
 
+def reboot(lib, dev, name):
+    """Send the reboot command of ath9k_htc to the device."""
+    handle = ctypes.c_void_p()
+    rc = lib.libusb_open(dev, ctypes.byref(handle))
+    if rc != 0:
+        sys.exit(f"Cannot open {name}: libusb error {rc}")
+    try:
+        rc = lib.libusb_claim_interface(handle, 0)
+        if rc != 0:
+            sys.exit(f"Cannot claim {name}: libusb error {rc}")
+        sent = ctypes.c_int()
+        rc = lib.libusb_interrupt_transfer(
+            handle, AR9271_REG_OUT, AR9271_REBOOT, len(AR9271_REBOOT),
+            ctypes.byref(sent), 1000)
+        lib.libusb_release_interface(handle, 0)
+        if rc != 0:
+            sys.exit(f"Cannot reboot {name}: libusb error {rc}")
+        print(f"Rebooted the firmware of {name}", file=sys.stderr)
+    finally:
+        lib.libusb_close(handle)
+
+
+def devices(lib, ctx, vendor, product, port):
+    """Return (device, port path) of the matching devices.
+
+    The list of devices is not freed, so the devices stay valid.
+    """
+    devs = ctypes.POINTER(ctypes.c_void_p)()
+    n = lib.libusb_get_device_list(ctx, ctypes.byref(devs))
+    found = []
+    for i in range(n):
+        dev = devs[i]
+        desc = DeviceDescriptor()
+        if lib.libusb_get_device_descriptor(dev, ctypes.byref(desc)) != 0:
+            continue
+        if (desc.idVendor, desc.idProduct) != (vendor, product):
+            continue
+        path = port_path(lib, dev)
+        if port is not None and path != port:
+            continue
+        found.append((dev, path))
+    return found
+
+
 def main():
-    if len(sys.argv) not in (3, 4):
-        sys.exit(f"usage: {sys.argv[0]} VENDOR PRODUCT [PORT]")
-    vendor = int(sys.argv[1], 16)
-    product = int(sys.argv[2], 16)
-    port = sys.argv[3] if len(sys.argv) == 4 else None
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reboot", action="store_true")
+    parser.add_argument("vendor", type=lambda v: int(v, 16))
+    parser.add_argument("product", type=lambda v: int(v, 16))
+    parser.add_argument("port", nargs="?")
+    args = parser.parse_args()
 
     lib = load_libusb()
     ctx = ctypes.c_void_p()
     if lib.libusb_init(ctypes.byref(ctx)) != 0:
         sys.exit("Cannot initialize libusb")
-    devs = ctypes.POINTER(ctypes.c_void_p)()
-    n = lib.libusb_get_device_list(ctx, ctypes.byref(devs))
     try:
-        for i in range(n):
-            dev = devs[i]
-            desc = DeviceDescriptor()
-            if lib.libusb_get_device_descriptor(dev, ctypes.byref(desc)) != 0:
-                continue
-            if (desc.idVendor, desc.idProduct) != (vendor, product):
-                continue
-            path = port_path(lib, dev)
-            if port is not None and path != port:
-                continue
-            configure(lib, dev, f"the adapter on USB port {path}")
+        found = devices(lib, ctx, args.vendor, args.product, args.port)
+        for dev, path in found:
+            name = f"the adapter on USB port {path}"
+            if args.reboot:
+                reboot(lib, dev, name)
+            else:
+                configure(lib, dev, name)
     finally:
-        lib.libusb_free_device_list(devs, 1)
         lib.libusb_exit(ctx)
 
 

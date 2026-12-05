@@ -137,6 +137,7 @@ mkdir -p "$LOG"
 rm -f "$LOG"/console.log "$LOG"/qemu.log "$LOG"/qemu.pid \
     "$LOG"/stations.log "$LOG"/capture.pcap
 echo "$usb" > "$LOG/usb"
+echo "$DRIVER" > "$LOG/driver"
 cat "$OUT/initramfs.cpio.gz" "$DRIVER_ARCHIVE" > "$LOG/initrd.cpio.gz"
 
 cmdline="console=$CONSOLE rdinit=/init wifitest.role=$ROLE"

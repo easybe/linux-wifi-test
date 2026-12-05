@@ -1,10 +1,10 @@
 #!/bin/sh
-# Unloads the driver modules and powers off the VM. The tests run it
-# on the console of each VM before they stop QEMU.
+# Unloads the driver modules, so the driver can reset the adapter. The
+# tests run it on the console of the VMs before they kill QEMU. It prints
+# "WIFITEST STOPPED" when done.
 #
-# Unloading lets the driver reset the adapter. ath9k_htc reboots the
-# firmware of the AR9271. Without it, the firmware keeps running, and the
-# next VM cannot start the adapter.
+# The tests do not run it in ath9k_htc VMs. See stop_vms() in
+# tests/conftest.py.
 
 modules=
 for m in $(cat /lib/modules/load); do
@@ -13,4 +13,4 @@ done
 for m in $modules; do
     rmmod "$m"
 done
-poweroff -f
+echo "WIFITEST STOPPED"

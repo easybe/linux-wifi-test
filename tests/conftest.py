@@ -165,33 +165,77 @@ def wait_vm(role):
 
 
 def stop_vms(roles):
-    """Run /stop in the VMs and wait up to 10 s for QEMU to exit.
+    """Stop the VMs.
 
-    /stop unloads the driver modules, so the drivers can reset the
-    adapters. QEMU is killed if it still runs after that.
+    QEMU 10.2 on macOS often crashed when it exited, in libusb, called by
+    the exit notifier of usb-host. The adapter then sometimes dropped off
+    the bus until it was plugged in again. So QEMU is killed with SIGKILL,
+    which skips the exit notifiers.
+
+    Before that, the VMs run /stop, which unloads the driver modules, so
+    the drivers can reset the adapters. ath9k_htc VMs skip it. When
+    ath9k_htc unloads, it reboots the firmware of the AR9271, which then
+    enumerates again while QEMU still holds it. configure-adapter.py
+    reboots the firmware from the host instead, after QEMU is gone.
     """
     pids = {}
     for role in roles:
         pidfile = OUT / role / "qemu.pid"
-        if not pidfile.exists():
-            continue
-        pids[role] = int(pidfile.read_text())
-        try:
-            console_send(role, "/stop\n")
-        except OSError:
-            pass
-    for role, pid in pids.items():
-        for _ in range(10):
+        if pidfile.exists():
+            pids[role] = int(pidfile.read_text())
+    unloading = []
+    for role in pids:
+        if vm_driver(role) != "ath9k_htc":
             try:
-                os.kill(pid, 0)
-            except ProcessLookupError:
-                break
-            time.sleep(1)
-        try:
-            os.kill(pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
+                console_send(role, "/stop\n")
+                unloading.append(role)
+            except OSError:
+                pass
+    deadline = time.monotonic() + 10
+    for role in unloading:
+        while ("WIFITEST STOPPED" not in console_log(role)
+               and time.monotonic() < deadline):
+            time.sleep(0.2)
+    for role, pid in pids.items():
+        kill(pid, signal.SIGKILL)
+        while alive(pid):
+            time.sleep(0.1)
         (OUT / role / "qemu.pid").unlink(missing_ok=True)
+        # The reboot command needs the firmware. It runs once ath9k_htc
+        # has transferred it.
+        if (vm_driver(role) == "ath9k_htc"
+                and "ath9k_htc: Transferred FW" in console_log(role)):
+            reboot_adapter(role)
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def kill(pid, sig):
+    try:
+        os.kill(pid, sig)
+    except ProcessLookupError:
+        pass
+
+
+def vm_driver(role):
+    """Return the driver of the VM of a role, as written by run-vm.sh."""
+    path = OUT / role / "driver"
+    return path.read_text().strip() if path.exists() else None
+
+
+def reboot_adapter(role):
+    """Reboot the firmware of the AR9271 of a VM after QEMU has exited."""
+    usb = dict(item.split("=", 1)
+               for item in (OUT / role / "usb").read_text().strip().split(","))
+    subprocess.run([ROOT / "configure-adapter.py", "--reboot", usb["vendorid"],
+                    usb["productid"], *filter(None, [usb.get("hostport")])],
+                   check=False)
 
 
 class TestBed:
