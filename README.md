@@ -44,6 +44,8 @@ the test.
 - `ARCH`: VM architecture, `arm64`, `amd64` or `ppc64`. The default is
   the architecture of the host. `local.conf` may also set it.
 - `COMMIT`: driver commit, passed to `./build-driver.sh` as an argument
+- `CHANNEL`: channel of the AP, 11 by default. Use a channel that other
+  networks nearby do not use. `local.conf` may also set it.
 
 Boot a single VM with the console on the terminal:
 

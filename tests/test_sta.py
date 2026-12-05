@@ -11,7 +11,6 @@ from dataclasses import dataclass
 
 import pytest
 from conftest import (
-    CHANNEL,
     CLIENT,
     SERVER,
     check_adapter,
@@ -140,9 +139,9 @@ def ap_ssid():
 
 
 @pytest.fixture
-def ap_channel():
+def ap_channel(testbed):
     """Return the channel of the AP. A test may parametrize it."""
-    return CHANNEL
+    return testbed.channel
 
 
 @pytest.fixture

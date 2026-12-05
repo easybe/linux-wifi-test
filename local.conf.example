@@ -9,6 +9,11 @@ LINUX_SRC=${LINUX_SRC:-$HOME/src/linux}
 # have the architecture of the host. See arch.sh.
 #ARCH=${ARCH:-ppc64}
 
+# The channel of the AP and the sniffer. Without it, they use the channel
+# in rootfs/hostapd.conf. Choose a channel that other networks nearby do
+# not use. See run-vm.sh.
+#CHANNEL=${CHANNEL:-1}
+
 # The next settings name the USB adapter of each VM.
 #
 # An adapter is named by its USB device name, BUS-PORT. On Linux, this is

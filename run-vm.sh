@@ -25,7 +25,9 @@
 #
 # With HT=0, the AP runs without 802.11n, so clients connect as 802.11g
 # stations. TXOP sets the TXOP limit of the AP's best effort queue in
-# milliseconds, e.g. TXOP=3.0.
+# milliseconds, e.g. TXOP=3.0. CHANNEL sets the channel of the AP and the
+# sniffer. The default is the channel in rootfs/hostapd.conf. local.conf
+# may set it, see local.conf.example.
 #
 # The logs of each VM are in out/ROLE/. Without options, the console is on
 # the terminal and also logged to console.log. Press Ctrl-A X to quit.
@@ -163,6 +165,7 @@ fi
 
 HT=${HT:-1}
 TXOP=${TXOP:-}
+CHANNEL=${CHANNEL:-}
 SNAPLEN=${SNAPLEN:-}
 
 LOG=out/$ROLE
@@ -176,6 +179,7 @@ cat "$OUT/initramfs.cpio.gz" "$DRIVER_ARCHIVE" > "$LOG/initrd.cpio.gz"
 cmdline="console=$CONSOLE rdinit=/init wifitest.role=$ROLE"
 cmdline="$cmdline wifitest.stations=$STATIONS_CONSOLE wifitest.ht=$HT"
 cmdline="$cmdline${TXOP:+ wifitest.txop=$TXOP}"
+cmdline="$cmdline${CHANNEL:+ wifitest.channel=$CHANNEL}"
 cmdline="$cmdline${SNAPLEN:+ wifitest.snaplen=$SNAPLEN}"
 
 # The sniffer writes the capture to a raw virtio serial port. A console

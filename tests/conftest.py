@@ -44,8 +44,6 @@ MACOS = sys.platform == "darwin"
 OUT = ROOT / "out"
 SERVER = "192.168.50.1"
 CLIENT = "192.168.50.2"
-# The channel in rootfs/hostapd.conf.
-CHANNEL = 11
 # A kernel message on the console, e.g. "[  173.776550] iw (152) used
 # greatest stack depth: 12056 bytes left".
 KERNEL_MESSAGE = re.compile(r"\[ *\d+\.\d+\] [^\n]*\n")
@@ -306,8 +304,10 @@ class TestBed:
         self.duration = config.getoption("duration")
         self.roles = []
         self.seq = 0
+        # The channel of the AP after boot, see start_vms().
+        self.channel = None
         # The active configuration, see configure().
-        self.config = (None, None, CHANNEL)
+        self.config = None
         self.env = dict(os.environ, DUT=self.dut)
 
     def start_vms(self, sniffer):
@@ -321,9 +321,16 @@ class TestBed:
         self.roles.append("ap")
         if sniffer:
             wait_vm("sniffer")
-            # The sniffer VM keeps the channel of the previous mode.
-            self.run_check("sniffer", f"iw dev wlan0 set channel {CHANNEL} HT20")
         wait_vm("ap")
+        # The channel is in rootfs/hostapd.conf. run-vm.sh may override it.
+        output = self.run_check(
+            "ap", "sed -n 's/^channel=//p' /tmp/hostapd.conf.default")
+        self.channel = int(output.strip())
+        self.config = (None, None, self.channel)
+        if sniffer:
+            # The sniffer VM keeps the channel of the previous mode.
+            self.run_check("sniffer",
+                           f"iw dev wlan0 set channel {self.channel} HT20")
         launch_vm("client", self.env)
         self.roles.append("client")
         wait_vm("client")
@@ -384,14 +391,15 @@ class TestBed:
         data = base64.b64encode(text.encode()).decode()
         self.run_check(role, f"echo {data} | base64 -d > {path}")
 
-    def configure(self, hostapd=None, wpa=None, channel=CHANNEL):
+    def configure(self, hostapd=None, wpa=None, channel=None):
         """Restart the AP with a configuration and join it with the client.
 
         hostapd and wpa are the content of the configuration files of
         hostapd and wpa_supplicant. Without them, the configuration of init
-        is restored. The sniffer follows the channel. Nothing is done if
-        the configuration is already active.
+        is restored. The sniffer follows the channel, by default the one
+        after boot. Nothing is done if the configuration is already active.
         """
+        channel = channel or self.channel
         config = (hostapd, wpa, channel)
         if config == self.config:
             return

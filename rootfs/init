@@ -41,6 +41,11 @@ hostapd_conf() {
     sed -n "s/^$1=//p" /etc/hostapd/hostapd.conf
 }
 
+# run-vm.sh passes wifitest.channel to override the channel of
+# hostapd.conf. The sniffer captures on the same channel.
+channel=$(param channel)
+channel=${channel:-$(hostapd_conf channel)}
+
 role=$(param role)
 role=${role:-ap}
 echo "Role: $role"
@@ -77,6 +82,8 @@ start_ap() {
         sed -i 's/^ieee80211n=1$/ieee80211n=0/' /tmp/hostapd.conf
     fi
     grep ieee80211n /tmp/hostapd.conf
+    sed -i "s/^channel=.*/channel=$channel/" /tmp/hostapd.conf
+    grep ^channel= /tmp/hostapd.conf
 
     # run-vm.sh passes wifitest.txop=MS to set the TXOP limit of the AP's
     # own best effort queue in milliseconds. The default is 0, i.e. one
@@ -119,7 +126,6 @@ EOC
 # writes to capture.pcap. -U writes each frame right away, so the file is
 # complete up to the last frame when QEMU stops.
 start_sniffer() {
-    channel=$(hostapd_conf channel)
     iw dev wlan0 set type monitor || fail "cannot set monitor mode"
     iw dev wlan0 set monitor control otherbss
     ip link set wlan0 up
