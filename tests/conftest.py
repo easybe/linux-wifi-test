@@ -340,6 +340,11 @@ def pytest_terminal_summary(terminalreporter, config):
             write(f"    {line}")
 
 
+def label(name):
+    """Return the name of a role or station as printed in the summary."""
+    return {"ap": "AP", "mac": "Mac"}.get(name, name)
+
+
 def most_common(values):
     values = [v for v in values if v]
     return Counter(values).most_common(1)[0][0] if values else "-"
@@ -366,7 +371,7 @@ def station_summary(transfer, role):
         else:
             signal = "no signal"
         lines.append(
-            f"{role} hears {name}: {signal}, {zero} of {len(samples)} "
+            f"{label(role)} hears {label(name)}: {signal}, {zero} of {len(samples)} "
             f"at 0 dBm, tx power {most_common(s.txpower for s in samples)}, "
             f"tx {most_common(s.tx for s in samples)}, "
             f"rx {most_common(s.rx for s in samples)}")
@@ -379,6 +384,6 @@ def sniffer_summary(transfer):
     for line in transfer.sniffed.splitlines():
         f = line.split()
         if f and f[0] == "total":
-            lines.append(f"sniffer hears {f[2]}: {f[3]} frames, signal "
+            lines.append(f"sniffer hears {label(f[2])}: {f[3]} frames, signal "
                          f"{f[6]}/{f[4]}/{f[8]} dBm min/avg/max")
     return lines
