@@ -1,0 +1,23 @@
+# Settings of this machine, sourced by run-vm.sh. Copy this file to
+# local.conf and change the settings. local.conf is not tracked by git.
+#
+# The settings name the USB adapter of each VM.
+#
+# An adapter is named by its USB device name, BUS-PORT. On Linux, this is
+# its name in /sys/bus/usb/devices, e.g. 1-1.3. On macOS, the bus is the
+# libusb bus, which starts at 0. To list the USB devices, run:
+#
+#     ./detect-adapter.py --list
+#
+# For a VM without an entry, run-vm.sh detects the adapter. The form
+# VAR=${VAR:-value} lets the environment override a setting.
+
+# The adapter of the driver under test. It runs the AP in AP mode and the
+# client in STA mode.
+DUT_ADAPTER=${DUT_ADAPTER:-0-1.3.1}
+
+# The adapter of the peer, the other one of AP and client.
+PEER_ADAPTER=${PEER_ADAPTER:-1-1}
+
+# The adapter of the sniffer.
+SNIFFER_ADAPTER=${SNIFFER_ADAPTER:-0-1.1}

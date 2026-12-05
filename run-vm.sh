@@ -14,11 +14,13 @@
 # driver under test, ap (default) or client. That VM uses DRIVER and
 # COMMIT, see driver.sh. Its peer, the other one of AP and client, uses
 # PEER_DRIVER. The sniffer uses SNIFFER_DRIVER. Both are ath9k_htc by
-# default. If the peer and the sniffer use the same driver, the peer takes
-# the first matching adapter and the sniffer the last one.
+# default.
 #
-# SNIFFER_PORT fixes the USB port of the sniffer's adapter, e.g. 1.1. The
-# other VMs then never use that adapter. Set it in local.conf.
+# local.conf names the USB adapter of each VM, see local.conf.example.
+# For a VM without an entry, the adapter is detected. The adapters named
+# for the other VMs are left to them. If the peer and the sniffer use the
+# same driver, the peer takes the first matching adapter and the sniffer
+# the last one.
 #
 # With HT=0, the AP runs without 802.11n, so clients connect as 802.11g
 # stations. TXOP sets the TXOP limit of the AP's best effort queue in
@@ -41,9 +43,9 @@ set -eu
 
 cd "$(dirname "$0")"
 
-# local.conf holds settings of this machine, e.g. SNIFFER_PORT. It is a
-# shell fragment and not tracked by git. Settings in the form
-# VAR=${VAR:-value} can still be overridden from the environment.
+# local.conf holds settings of this machine. It is a shell fragment and
+# not tracked by git. Settings in the form VAR=${VAR:-value} can still be
+# overridden from the environment.
 if [ -f local.conf ]; then
     . ./local.conf
 fi
@@ -64,6 +66,7 @@ esac
 # The peer and the sniffer always use the driver of the working tree.
 pick=
 use="driver under test"
+adapter=${DUT_ADAPTER:-}
 case $ROLE in
 ap|client)
     if [ "$ROLE" != "$DUT" ]; then
@@ -71,20 +74,15 @@ ap|client)
         COMMIT=
         pick=--first
         use=peer
-    fi
-    if [ -n "${SNIFFER_PORT:-}" ]; then
-        pick="$pick --exclude $SNIFFER_PORT"
+        adapter=${PEER_ADAPTER:-}
     fi
     ;;
 sniffer)
     DRIVER=${SNIFFER_DRIVER:-ath9k_htc}
     COMMIT=
     use=
-    if [ -n "${SNIFFER_PORT:-}" ]; then
-        pick="--port $SNIFFER_PORT"
-    else
-        pick=--last
-    fi
+    pick=--last
+    adapter=${SNIFFER_ADAPTER:-}
     ;;
 *)
     echo "Unknown role $ROLE. Use ap, client or sniffer." >&2
@@ -92,6 +90,17 @@ sniffer)
     ;;
 esac
 . ./driver.sh
+
+if [ -n "$adapter" ]; then
+    pick="--device $adapter"
+else
+    for other in "${DUT_ADAPTER:-}" "${PEER_ADAPTER:-}" \
+        "${SNIFFER_ADAPTER:-}"; do
+        if [ -n "$other" ]; then
+            pick="$pick --exclude $other"
+        fi
+    done
+fi
 
 # Set USB_VENDOR and USB_PRODUCT to skip the detection. USB_PORT is
 # optional then.

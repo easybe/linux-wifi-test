@@ -14,15 +14,18 @@ All VMs run the same kernel and initramfs. The kernel parameter
 driver under test runs either the AP or the client. Its peer and the
 sniffer VM use ath9k_htc with an AR9271 adapter each.
 
-`run-vm.sh` picks the connected USB adapter that the driver of the VM
-supports, based on the driver's device table. If the peer and the sniffer
-use the same driver, the peer takes the first adapter and the sniffer the
-last one, ordered by USB port. Set `USB_VENDOR` and `USB_PRODUCT`, and
-optionally `USB_PORT`, to pick an adapter by hand. `SNIFFER_PORT` fixes
-the port of the sniffer's adapter, and the other VMs never use it. Set it
-in `local.conf`, which `run-vm.sh` sources if it exists:
+`local.conf` names the USB adapter of each VM: the driver under test,
+its peer and the sniffer. Copy `local.conf.example` and change the
+names. An adapter is named BUS-PORT, e.g. `1-1.3`. On Linux, this is its
+name in `/sys/bus/usb/devices`. On macOS, the bus is the libusb bus, which
+starts at 0. To list the USB devices, run:
 
-    SNIFFER_PORT=${SNIFFER_PORT:-1.1}
+    ./detect-adapter.py --list
+
+For a VM without an entry, `run-vm.sh` picks a connected adapter that
+the driver of the VM supports, based on the driver's device table. If
+the peer and the sniffer use the same driver, the peer takes the first
+adapter and the sniffer the last one.
 
 Untested devices are enabled with `CONFIG_RTL8XXXU_UNTESTED`. All drivers are built as modules. Each VM loads
 only the modules of its own driver.

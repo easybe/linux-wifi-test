@@ -8,16 +8,22 @@ system_profiler. On Linux, they come from sysfs. The ID table is read from the
 driver source, so untested devices are included. The device tables of
 rtl8xxxu, rtl8192cu and ath9k_htc are understood.
 
-Without options, exactly one device must match. With --first or --last,
-it picks the first or last matching device, ordered by USB location.
-This selects one of two identical adapters. --port only considers the
-device on the given port, --exclude ignores it. --purpose adds what the
-adapter is used for to the message about the chosen adapter.
+A device is named BUS-PORT, e.g. 1-1.3. On Linux, this is its name in
+/sys/bus/usb/devices. On macOS, the bus is the libusb bus, which starts
+at 0. --device only considers the named device, --exclude ignores it.
+--exclude may be given more than once.
+
+Without --device, exactly one device must match. With --first or
+--last, it picks the first or last matching device, ordered by bus and
+port. This selects one of two identical adapters. --purpose adds what the
+adapter is used for to the message about the chosen adapter. --list
+prints all USB devices with their names.
 
 Usage:
 
-    detect-adapter.py [--first | --last] [--port PORT] [--exclude PORT]
+    detect-adapter.py [--first | --last] [--device NAME] [--exclude NAME]
         [--purpose TEXT] DEVICE_TABLE_SOURCE
+    detect-adapter.py --list
 """
 
 import argparse
@@ -68,7 +74,7 @@ def bus_and_port(location):
 
 def where_text(bus, port):
     """Return the USB bus and port as text."""
-    return f"USB bus {bus}, port {port}"
+    return f"USB bus {bus}, port {port} ({bus}-{port})"
 
 
 def port_key(port):
@@ -140,28 +146,35 @@ def main():
                        const="first")
     group.add_argument("--last", dest="pick", action="store_const",
                        const="last")
-    parser.add_argument("--port")
-    parser.add_argument("--exclude")
+    parser.add_argument("--device")
+    parser.add_argument("--exclude", action="append", default=[])
     parser.add_argument("--purpose")
-    parser.add_argument("source")
+    parser.add_argument("--list", action="store_true")
+    parser.add_argument("source", nargs="?")
     args = parser.parse_args()
 
+    devices = sorted(usb_devices(), key=lambda d: (d[0], port_key(d[1])))
+    if args.list:
+        for bus, port, vendor, product, name in devices:
+            print(f"{bus}-{port}\t{vendor:04x}:{product:04x}\t{name}")
+        return
+    if not args.source:
+        parser.error("the device table source is missing")
+
     ids = driver_ids(args.source)
-    found = sorted((d for d in usb_devices() if d[2:4] in ids),
-                   key=lambda d: (d[0], port_key(d[1])))
-    if args.port:
-        found = [d for d in found if d[1] == args.port]
-    if args.exclude:
-        found = [d for d in found if d[1] != args.exclude]
+    found = [d for d in devices if d[2:4] in ids
+             and f"{d[0]}-{d[1]}" not in args.exclude]
+    if args.device:
+        found = [d for d in found if f"{d[0]}-{d[1]}" == args.device]
     if not found:
-        where = f" on port {args.port}" if args.port else ""
-        sys.exit(f"No supported USB wifi adapter{where} found in "
-                 f"{args.source}.")
+        where = f" {args.device}" if args.device else ""
+        sys.exit(f"No USB wifi adapter{where} found that is in the device "
+                 f"table in {args.source}.")
     if len(found) > 1 and args.pick is None:
         names = "\n".join(f"  {n} on {where_text(b, p)}"
                            for b, p, _, _, n in found)
-        sys.exit("More than one supported adapter found. Set USB_VENDOR, "
-                 f"USB_PRODUCT and USB_PORT to pick one:\n{names}")
+        sys.exit("More than one supported adapter found. Pick one in "
+                 f"local.conf:\n{names}")
     bus, port, vendor, product, name = found[-1 if args.pick == "last"
                                              else 0]
     purpose = f" for {args.purpose}" if args.purpose else ""
