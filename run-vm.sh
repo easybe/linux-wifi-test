@@ -6,7 +6,8 @@
 #
 # ROLE selects what the VM does:
 #
-# - ap (default), runs the AP with DHCP and an iperf3 server
+# - ap (default), runs the AP with the address 192.168.50.1 and an iperf3
+#   server
 # - client, joins the AP with the address 192.168.50.2
 # - sniffer, captures the frames on the AP's channel
 #

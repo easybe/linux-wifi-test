@@ -2,7 +2,8 @@
 # Init script of the test VMs.
 # run-vm.sh passes the role of the VM with wifitest.role:
 #
-# - ap, starts an AP on wlan0 with DHCP and an iperf3 server
+# - ap, starts an AP on wlan0 with the address 192.168.50.1 and an iperf3
+#   server
 # - client, joins the AP with a static address and starts an iperf3 server
 # - sniffer, captures the frames on the AP's channel with tcpdump
 #
@@ -19,7 +20,7 @@ fi
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev 2>/dev/null
-mkdir -p /dev/pts /run /tmp /var/lib/misc
+mkdir -p /dev/pts /run /tmp
 mount -t devpts devpts /dev/pts
 mount -t tmpfs tmpfs /run
 mount -t tmpfs tmpfs /tmp
@@ -95,19 +96,9 @@ start_ap() {
     /hostapd-start || fail "hostapd did not start"
     cat /tmp/hostapd.log
     dmesg | grep conf_tx
-
-    # No router and no DNS server, so the Mac keeps its default route.
-    # The VM starts without leases. Clients often rejoin with the address
-    # from an earlier run. Only an authoritative server answers such a
-    # request.
-    dnsmasq --interface=wlan0 --bind-interfaces --port=0 --dhcp-authoritative \
-        --dhcp-range=192.168.50.100,192.168.50.150,1h \
-        --dhcp-option=option:router --log-dhcp --log-facility=- \
-        || fail "dnsmasq did not start"
 }
 
-# The AP has no security by default. The static address is outside the
-# DHCP range of the AP.
+# The AP has no security by default.
 start_client() {
     ip link set wlan0 up
     ip addr add 192.168.50.2/24 dev wlan0

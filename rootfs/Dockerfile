@@ -3,7 +3,7 @@
 FROM alpine:3.22 AS rootfs
 
 RUN apk add --no-cache \
-        dnsmasq hostapd hwdata-usb iperf3 iproute2 iputils-ping iw \
+        hostapd hwdata-usb iperf3 iproute2 iputils-ping iw \
         linux-firmware-ath9k_htc linux-firmware-rtlwifi tcpdump \
         wireless-regdb wpa_supplicant
 
