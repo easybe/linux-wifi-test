@@ -176,8 +176,8 @@ def stop_vms(roles):
     Before that, the VMs run /stop, which unloads the driver modules, so
     the drivers can reset the adapters. ath9k_htc VMs skip it. When
     ath9k_htc unloads, it reboots the firmware of the AR9271, which then
-    enumerates again while QEMU still holds it. configure-adapter.py
-    reboots the firmware from the host instead, after QEMU is gone.
+    enumerates again while QEMU still holds it. The firmware is rebooted
+    from the host instead, after QEMU is gone.
     """
     pids = {}
     for role in roles:
@@ -202,10 +202,7 @@ def stop_vms(roles):
         while alive(pid):
             time.sleep(0.1)
         (OUT / role / "qemu.pid").unlink(missing_ok=True)
-        # The reboot command needs the firmware. It runs once ath9k_htc
-        # has transferred it.
-        if (vm_driver(role) == "ath9k_htc"
-                and "ath9k_htc: Transferred FW" in console_log(role)):
+        if vm_driver(role) == "ath9k_htc":
             reboot_adapter(role)
 
 
@@ -231,12 +228,25 @@ def vm_driver(role):
 
 
 def reboot_adapter(role):
-    """Reboot the firmware of the AR9271 of a VM after QEMU has exited."""
+    """Reboot the firmware of the AR9271 of a VM after QEMU has exited.
+
+    The reboot runs only if ath9k_htc transferred the firmware. The file
+    rebooted marks that it was done. Rebooting here, not when the next VM
+    starts, keeps it safe to plug the adapter in again in between.
+    run-vm.sh reboots the firmware only after an interrupted run.
+    """
+    marker = OUT / role / "rebooted"
+    if (marker.exists()
+            or "ath9k_htc: Transferred FW" not in console_log(role)):
+        return
     usb = dict(item.split("=", 1)
                for item in (OUT / role / "usb").read_text().strip().split(","))
-    subprocess.run([ROOT / "configure-adapter.py", "--reboot", usb["vendorid"],
-                    usb["productid"], *filter(None, [usb.get("hostport")])],
-                   check=False)
+    result = subprocess.run(
+        [ROOT / "configure-adapter.py", "--reboot", usb["vendorid"],
+         usb["productid"], *filter(None, [usb.get("hostport")])],
+        check=False)
+    if result.returncode == 0:
+        marker.touch()
 
 
 class TestBed:

@@ -7,10 +7,12 @@ device with only one configuration. It then claims no interface, and all
 bulk transfers stall. This script sets configuration 1 on each matching
 device that has none. It uses Homebrew's libusb, which QEMU uses as well.
 
-With --reboot, it instead reboots the firmware of an AR9271 after QEMU
-has exited, the way ath9k_htc does when it unloads. Without it, the
-firmware keeps running, and ath9k_htc in the next VM cannot start the
-adapter. The adapter keeps its USB address.
+With --reboot, it instead reboots the firmware of an AR9271 while no VM
+uses it, the way ath9k_htc does when it unloads. Without it, the firmware
+keeps running, and ath9k_htc in the next VM cannot start the adapter. The
+adapter keeps its USB address. Only send it to an adapter with running
+firmware. Otherwise, the next firmware download fails until the adapter
+is plugged in again.
 
 Usage:
 

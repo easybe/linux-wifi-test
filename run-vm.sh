@@ -128,6 +128,24 @@ for other in ap client sniffer; do
     fi
 done
 
+# The tests reboot the firmware of an AR9271 when they stop its VM. After
+# an interrupted run, the firmware still runs. Reboot it if the last VM
+# with this adapter loaded it and the file rebooted is missing. See
+# configure-adapter.py.
+if [ "$DRIVER" = ath9k_htc ]; then
+    for log in $(ls -t out/*/console.log 2>/dev/null); do
+        dir=${log%/console.log}
+        [ "$(cat "$dir/usb" 2>/dev/null)" = "$usb" ] || continue
+        if [ ! -e "$dir/rebooted" ] &&
+            grep -q "ath9k_htc: Transferred FW" "$log"; then
+            ./configure-adapter.py --reboot "$USB_VENDOR" "$USB_PRODUCT" \
+                ${USB_PORT:+"$USB_PORT"}
+            touch "$dir/rebooted"
+        fi
+        break
+    done
+fi
+
 HT=${HT:-1}
 TXOP=${TXOP:-}
 SNAPLEN=${SNAPLEN:-}
@@ -135,7 +153,7 @@ SNAPLEN=${SNAPLEN:-}
 LOG=out/$ROLE
 mkdir -p "$LOG"
 rm -f "$LOG"/console.log "$LOG"/qemu.log "$LOG"/qemu.pid \
-    "$LOG"/stations.log "$LOG"/capture.pcap
+    "$LOG"/stations.log "$LOG"/capture.pcap "$LOG"/rebooted
 echo "$usb" > "$LOG/usb"
 echo "$DRIVER" > "$LOG/driver"
 cat "$OUT/initramfs.cpio.gz" "$DRIVER_ARCHIVE" > "$LOG/initrd.cpio.gz"
