@@ -99,7 +99,9 @@ The results of each mode are in `out/test-MODE/`, with MODE `ap` or `sta`:
   and the client VM
 
 The logs of each VM are in `out/ROLE/`, e.g. the AP's console in
-`out/ap/console.log`. The sniffer writes the frames of both modes to
+`out/ap/console.log`. After the boot, the console shows the details of
+the adapter: the driver, the USB device and the output of `iw phy`. The
+kernel messages of the driver are on the console as well. The sniffer writes the frames of both modes to
 `out/sniffer/capture.pcap`. Open it with Wireshark. `SNAPLEN` sets the
 bytes captured per frame, 256 by default. To show the signal of the whole
 capture, run:

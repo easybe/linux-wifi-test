@@ -63,6 +63,24 @@ iw dev wlan0 info
 # Channels 12 and 13 need a country that allows them.
 iw reg set "$(hostapd_conf country_code)"
 
+# Prints the details of the adapter of wlan0 for the console log. The
+# device of wlan0 is the USB interface. Its parent is the USB device.
+adapter_info() {
+    intf=$(readlink -f /sys/class/net/wlan0/device)
+    usb=${intf%/*}
+    echo "Adapter details:"
+    echo "Kernel: $(uname -r)"
+    echo "Driver: $(basename "$(readlink "$intf/driver")")"
+    for f in manufacturer product serial idVendor idProduct bcdDevice \
+        version speed devpath; do
+        [ -r "$usb/$f" ] && echo "USB $f: $(cat "$usb/$f")"
+    done
+    echo "MAC address: $(cat /sys/class/net/wlan0/address)"
+    iw phy "$(cat /sys/class/net/wlan0/phy80211/name)" info
+    echo "Adapter details end"
+}
+adapter_info
+
 start_ap() {
     ip link set wlan0 up
     ip addr add 192.168.50.1/24 dev wlan0
