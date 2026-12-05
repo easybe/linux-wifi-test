@@ -1,3 +1,68 @@
+2026-12-05 -- TKIP Michael MIC failures with the RTL8188GU
+
+1. With the RTL8188GU as station, TKIP fails in every run. The station
+   reports Michael MIC failures in unicast frames it receives from the
+   AP. After the second one within 60 s, mac80211 starts the
+   countermeasures and the station leaves the AP.
+2. CCMP works with the same adapter. So does WPA with CCMP for unicast
+   and TKIP for group frames (wpa-mixed).
+3. The RTL8188CU and the RTL8192CU pass the same TKIP tests. The problem
+   depends on the chip.
+4. A likely cause, not yet confirmed: rtl8xxxu ignores ICV errors of
+   frames the chip decrypted. See below.
+
+The adapter has the USB ID 0bda:b711. The USB ID database names it
+RTL8188GU. rtl8xxxu drives it as "RTL8710BU rev A (SMIC) romver 1, 1T1R"
+with the firmware rtl8710bufw_SMIC.bin. Driver at ecb8bf830e1d ("wifi:
+rtl8xxxu: Fix maximum number of stations in AP mode") on the branch
+rtl8xxxu, kernel 7.4.0-rc3, arm64 VM. The AP is an AR9271 with
+ath9k_htc, channel 6, 802.11g with WMM.
+
+test_sta_security in STA mode, each cipher with a ping and iperf3 for
+10 s in each direction:
+
+    Run    Adapter    wpa2-ccmp  wpa2-tkip  wpa-tkip  wpa-mixed
+    09:41  RTL8192CU  passed     passed     passed    passed
+    09:51  RTL8188CU  passed     passed     passed    passed
+    10:28  RTL8188GU  passed     failed     failed    passed
+    10:42  RTL8188GU  passed     failed     failed    -
+    10:45  RTL8188GU  passed     failed     failed    -
+
+The RTL8192CU has the USB ID 7392:7822, the RTL8188CU 2001:3308.
+
+hostapd on the AP logs each failure:
+
+    wlan0: STA 90:de:80:bf:12:ce WPA: received EAPOL-Key Error Request
+        (STA detected Michael MIC failure (group=0))
+
+group=0 means a unicast frame. The failures happen during the iperf3
+transfers. The station then logs "deauthenticating from
+00:11:7f:1b:8e:96 by local choice (Reason: 14=MIC_FAILURE)".
+
+The reports of the RTL8188GU runs are in results/2026-12-05-1028-*,
+-1042-* and -1045-*. The report of the RTL8188CU run is
+results/2026-12-05-dlink-dwa-121-2001-3308.md.
+
+The suspected cause is in rtl8xxxu_parse_rxdesc24() in core.c. The
+driver sets RX_FLAG_DECRYPTED for each frame the chip decrypted. It
+does not check the icverr bit of the RX descriptor. A frame the chip
+failed to decrypt therefore reaches mac80211 as a decrypted frame
+without an error flag. For TKIP, mac80211 checks the Michael MIC itself,
+so such a frame causes a MIC failure. For CCMP, mac80211 trusts the
+hardware, and the frame goes unnoticed. rtl8xxxu_parse_rxdesc16() of
+the older chips has the same code. It fits if the RTL8710BU reports ICV
+errors and the older chips do not.
+
+To confirm it, log the frames with icverr and check whether they match
+the MIC failures. If they do, drop these frames or pass them with an
+error flag.
+
+Note that the adapter is said to have passed the TKIP tests before.
+No run of this setup shows that. If it did, this is a regression, and
+the driver versions should be compared first.
+
+---
+
 2026-11-29 -- RTL8188CU on big-endian ppc64
 
 1. rtl8xxxu works on a big-endian CPU. With the RTL8188CU and an 802.11n
