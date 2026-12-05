@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Tests Linux Wi-Fi drivers in QEMU VMs with USB passthrough"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "pytest-repeat>=0.9.4",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]
