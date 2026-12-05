@@ -9,13 +9,16 @@ rtl8xxxu, rtl8192cu and ath9k_htc are understood.
 
 Without options, exactly one device must match. With --first or --last,
 it picks the first or last matching device, ordered by USB location.
-This selects one of two identical adapters.
+This selects one of two identical adapters. --port only considers the
+device on the given port, --exclude ignores it.
 
 Usage:
 
-    detect-adapter.py [--first | --last] DEVICE_TABLE_SOURCE
+    detect-adapter.py [--first | --last] [--port PORT] [--exclude PORT]
+        DEVICE_TABLE_SOURCE
 """
 
+import argparse
 import json
 import re
 import subprocess
@@ -71,23 +74,34 @@ def usb_devices():
 
 
 def main():
-    args = sys.argv[1:]
-    pick = None
-    if args and args[0] in ("--first", "--last"):
-        pick = args.pop(0)
-    if len(args) != 1:
-        sys.exit(f"usage: {sys.argv[0]} [--first | --last] DEVICE_TABLE_SOURCE")
-    ids = driver_ids(args[0])
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--first", dest="pick", action="store_const",
+                       const="first")
+    group.add_argument("--last", dest="pick", action="store_const",
+                       const="last")
+    parser.add_argument("--port")
+    parser.add_argument("--exclude")
+    parser.add_argument("source")
+    args = parser.parse_args()
+
+    ids = driver_ids(args.source)
     found = sorted(d for d in usb_devices() if d[1:3] in ids)
+    if args.port:
+        found = [d for d in found if bus_and_port(d[0])[1] == args.port]
+    if args.exclude:
+        found = [d for d in found if bus_and_port(d[0])[1] != args.exclude]
     if not found:
-        sys.exit(f"No supported USB wifi adapter found in {args[0]}.")
-    if len(found) > 1 and pick is None:
+        where = f" on port {args.port}" if args.port else ""
+        sys.exit(f"No supported USB wifi adapter{where} found in "
+                 f"{args.source}.")
+    if len(found) > 1 and args.pick is None:
         names = "\n".join(
             f"  0x{v:04x}:0x{p:04x} {n}, port {bus_and_port(loc)[1]}"
             for loc, v, p, n in found)
         sys.exit("More than one supported adapter found. Set USB_VENDOR, "
                  f"USB_PRODUCT and USB_PORT to pick one:\n{names}")
-    location, vendor, product, name = found[-1 if pick == "--last" else 0]
+    location, vendor, product, name = found[-1 if args.pick == "last" else 0]
     bus, port = bus_and_port(location)
     print(f"Using adapter 0x{vendor:04x}:0x{product:04x} {name} on bus {bus}, "
           f"port {port}", file=sys.stderr)

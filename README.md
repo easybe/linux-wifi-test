@@ -19,8 +19,13 @@ ath9k_htc with an AR9271 adapter each.
 supports, based on the driver's device table. If the peer and the sniffer
 use the same driver, the peer takes the first adapter and the sniffer the
 last one, ordered by USB port. Set `USB_VENDOR` and `USB_PRODUCT`, and
-optionally `USB_PORT`, to pick an adapter by hand. Untested devices are enabled with
-`CONFIG_RTL8XXXU_UNTESTED`. All drivers are built as modules. Each VM loads
+optionally `USB_PORT`, to pick an adapter by hand. `SNIFFER_PORT` fixes
+the port of the sniffer's adapter, and the other VMs never use it. Set it
+in `local.conf`, which `run-vm.sh` sources if it exists:
+
+    SNIFFER_PORT=${SNIFFER_PORT:-1.1}
+
+Untested devices are enabled with `CONFIG_RTL8XXXU_UNTESTED`. All drivers are built as modules. Each VM loads
 only the modules of its own driver.
 
 ## Requirements

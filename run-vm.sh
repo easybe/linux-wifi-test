@@ -17,6 +17,9 @@
 # default. If the peer and the sniffer use the same driver, the peer takes
 # the first matching adapter and the sniffer the last one.
 #
+# SNIFFER_PORT fixes the USB port of the sniffer's adapter, e.g. 1.1. The
+# other VMs then never use that adapter. Set it in local.conf.
+#
 # With HT=0, the AP runs without 802.11n, so clients connect as 802.11g
 # stations. TXOP sets the TXOP limit of the AP's best effort queue in
 # milliseconds, e.g. TXOP=3.0.
@@ -37,6 +40,13 @@
 set -eu
 
 cd "$(dirname "$0")"
+
+# local.conf holds settings of this machine, e.g. SNIFFER_PORT. It is a
+# shell fragment and not tracked by git. Settings in the form
+# VAR=${VAR:-value} can still be overridden from the environment.
+if [ -f local.conf ]; then
+    . ./local.conf
+fi
 
 LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
 ROLE=${ROLE:-ap}
@@ -60,11 +70,18 @@ ap|client)
         COMMIT=
         pick=--first
     fi
+    if [ -n "${SNIFFER_PORT:-}" ]; then
+        pick="$pick --exclude $SNIFFER_PORT"
+    fi
     ;;
 sniffer)
     DRIVER=${SNIFFER_DRIVER:-ath9k_htc}
     COMMIT=
-    pick=--last
+    if [ -n "${SNIFFER_PORT:-}" ]; then
+        pick="--port $SNIFFER_PORT"
+    else
+        pick=--last
+    fi
     ;;
 *)
     echo "Unknown role $ROLE. Use ap, client or sniffer." >&2
