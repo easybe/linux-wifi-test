@@ -1,9 +1,10 @@
 #!/bin/sh
 # Follows the station statistics of the running VM and prints one line per
 # station and second. The retries and failed counts are per second.
+# ROLE selects the VM, ap (default) or client.
 #
 # With --since, it prints the samples after the given line of
-# out/stations.log and exits. It drops the last sample, which may be
+# out/ROLE/stations.log and exits. It drops the last sample, which may be
 # incomplete:
 #
 #     monitor-rate.sh --since LINE
@@ -12,10 +13,12 @@ set -eu
 
 cd "$(dirname "$0")"
 
+STATIONS=out/${ROLE:-ap}/stations.log
+
 if [ "${1:-}" = --since ]; then
-    tail -n +"$(($2 + 1))" out/stations.log
+    tail -n +"$(($2 + 1))" "$STATIONS"
 else
-    tail -n +1 -F out/stations.log 2>/dev/null
+    tail -n +1 -F "$STATIONS" 2>/dev/null
 fi | awk '
     BEGIN {
         printf "%-8s  %-17s  %8s  %-20s  %-26s  %7s  %6s\n", "time", "station",

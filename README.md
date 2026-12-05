@@ -3,14 +3,24 @@
 Tests the rtl8xxxu wifi driver with a USB wifi adapter. The rtlwifi
 driver rtl8192cu can be tested for comparison.
 The kernel runs in QEMU on an Apple Silicon Mac, as an arm64 VM or as an
-emulated big-endian ppc64 VM. The VM runs an AP with hostapd, a DHCP server with dnsmasq and an iperf3 server. The Mac joins the
-AP with its own wifi interface and runs iperf3 in both directions.
+emulated big-endian ppc64 VM. The AP VM runs an AP with hostapd, a DHCP
+server with dnsmasq and an iperf3 server. The client joins the AP and runs
+iperf3 in both directions. The client is either the Mac's own wifi
+interface or a client VM. A sniffer VM can capture the frames on the AP's
+channel.
 
-`run-vm.sh` picks the connected USB adapter that the driver under test
-supports, based on the driver's device table. Set `USB_VENDOR` and
-`USB_PRODUCT` to pick an adapter by hand. Untested devices are enabled with
-`CONFIG_RTL8XXXU_UNTESTED`. Both drivers are built as modules. The VM loads
-only the modules of the driver under test.
+All VMs run the same kernel and initramfs. The kernel parameter
+`wifitest.role` selects the role. Each VM gets its own USB adapter. The AP
+VM uses the driver under test. The client and sniffer VMs use ath9k_htc
+with an AR9271 adapter each.
+
+`run-vm.sh` picks the connected USB adapter that the driver of the VM
+supports, based on the driver's device table. If the client and the sniffer
+use the same driver, the client takes the first adapter and the sniffer
+the last one, ordered by USB port. Set `USB_VENDOR` and `USB_PRODUCT`, and
+optionally `USB_PORT`, to pick an adapter by hand. Untested devices are enabled with
+`CONFIG_RTL8XXXU_UNTESTED`. All drivers are built as modules. Each VM loads
+only the modules of its own driver.
 
 ## Requirements
 
@@ -40,14 +50,29 @@ modules:
 
     ./build-driver.sh
 
+Build the ath9k_htc modules once for the client and sniffer VMs:
+
+    DRIVER=ath9k_htc ./build-driver.sh
+
 Run the test:
 
     ./run-test.sh
 
 The results are in `out/iperf3-upload.txt` and `out/iperf3-download.txt`.
-The test also prints the station statistics of each transfer and writes them
-to `out/rate-upload.txt` and `out/rate-download.txt`.
-The VM console is in `out/console.log`.
+The test also prints the AP's station statistics of each transfer and writes
+them to `out/rate-upload.txt` and `out/rate-download.txt`.
+The logs of each VM are in `out/ROLE/`, e.g. the AP's console in
+`out/ap/console.log`.
+
+`CLIENT=vm` runs the test with a client VM instead of the Mac. `SNIFFER=1`
+also starts a sniffer VM, which writes the frames to
+`out/sniffer/capture.pcap`. `SNAPLEN` sets the bytes captured per frame,
+256 by default. Open the capture with Wireshark. To run all three VMs:
+
+    CLIENT=vm SNIFFER=1 ./run-test.sh
+
+`CLIENT_DRIVER` and `SNIFFER_DRIVER` select the drivers of the client and
+sniffer VMs, ath9k_htc by default.
 
 `DRIVER` selects the driver under test, `rtl8xxxu` (default) or
 `rtl8192cu`. Set it for both the build and the test:
@@ -78,20 +103,31 @@ milliseconds, e.g. `TXOP=3.0`. The default is 0, so the adapter sends one
 frame or A-MPDU per channel access. These variables also work with
 `run-vm.sh`.
 
-Boot the VM with the console on the terminal:
+Boot the AP VM with the console on the terminal:
 
     ./run-vm.sh
 
-Press Ctrl-A X to quit QEMU.
+Press Ctrl-A X to quit QEMU. `ROLE` selects the VM, `ap` (default),
+`client` or `sniffer`, e.g.:
 
-Follow the station statistics of the running VM, e.g. the tx and rx bitrate
-during a transfer:
+    ROLE=client ./run-vm.sh
+
+With `--background`, the console is on the socket `out/ROLE/console.sock`.
+Connect to it with:
+
+    nc -U out/client/console.sock
+
+Follow the station statistics of the running AP VM, e.g. the tx and rx
+bitrate during a transfer:
 
     ./monitor-rate.sh
+
+Set `ROLE=client` to follow the client VM instead.
 
 ## Test network
 
 - SSID: `rtl8xxxu-test`
 - Channel 6, 802.11n, no security
-- VM address: 192.168.50.1
+- AP VM address: 192.168.50.1
+- Client VM address: 192.168.50.2
 - DHCP range: 192.168.50.100 to 192.168.50.150

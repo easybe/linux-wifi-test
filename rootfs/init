@@ -1,7 +1,12 @@
 #!/bin/sh
-# Init script of the test VM.
-# Starts an AP on wlan0 with DHCP and an iperf3 server, then prints
-# "WIFITEST READY" on the console.
+# Init script of the test VMs.
+# run-vm.sh passes the role of the VM with wifitest.role:
+#
+# - ap, starts an AP on wlan0 with DHCP and an iperf3 server
+# - client, joins the AP with a static address and starts an iperf3 server
+# - sniffer, captures the frames on the AP's channel with tcpdump
+#
+# When done, it prints "WIFITEST READY" on the console.
 
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
@@ -18,11 +23,26 @@ mkdir -p /dev/pts /run /tmp /var/lib/misc
 mount -t devpts devpts /dev/pts
 mount -t tmpfs tmpfs /run
 mount -t tmpfs tmpfs /tmp
+mount -t debugfs debugfs /sys/kernel/debug
 
 fail() {
     echo "WIFITEST FAILED: $*"
     exec /bin/sh
 }
+
+# Prints the value of the kernel parameter wifitest.$1.
+param() {
+    sed -n "s/.*wifitest\.$1=\([a-z0-9.]*\).*/\1/p" /proc/cmdline
+}
+
+# Prints the value of a setting in hostapd.conf.
+hostapd_conf() {
+    sed -n "s/^$1=//p" /etc/hostapd/hostapd.conf
+}
+
+role=$(param role)
+role=${role:-ap}
+echo "Role: $role"
 
 ip link set lo up
 
@@ -40,62 +60,138 @@ until [ -e /sys/class/net/wlan0 ]; do
 done
 iw dev wlan0 info
 
-ip link set wlan0 up
-ip addr add 192.168.50.1/24 dev wlan0
+start_ap() {
+    ip link set wlan0 up
+    ip addr add 192.168.50.1/24 dev wlan0
 
-# run-vm.sh passes wifitest.ht=0 to disable 802.11n.
-cp /etc/hostapd/hostapd.conf /tmp/hostapd.conf
-if grep -q 'wifitest\.ht=0' /proc/cmdline; then
-    sed -i 's/^ieee80211n=1$/ieee80211n=0/' /tmp/hostapd.conf
-fi
-grep ieee80211n /tmp/hostapd.conf
+    # run-vm.sh passes wifitest.ht=0 to disable 802.11n.
+    cp /etc/hostapd/hostapd.conf /tmp/hostapd.conf
+    if [ "$(param ht)" = 0 ]; then
+        sed -i 's/^ieee80211n=1$/ieee80211n=0/' /tmp/hostapd.conf
+    fi
+    grep ieee80211n /tmp/hostapd.conf
 
-# run-vm.sh passes wifitest.txop=MS to set the TXOP limit of the AP's own
-# best effort queue in milliseconds. The default is 0, i.e. one frame or
-# A-MPDU per channel access.
-txop=$(sed -n 's/.*wifitest\.txop=\([0-9.]*\).*/\1/p' /proc/cmdline)
-if [ -n "$txop" ]; then
-    echo "tx_queue_data2_burst=$txop" >> /tmp/hostapd.conf
-    grep tx_queue_data2_burst /tmp/hostapd.conf
-fi
+    # run-vm.sh passes wifitest.txop=MS to set the TXOP limit of the AP's
+    # own best effort queue in milliseconds. The default is 0, i.e. one
+    # frame or A-MPDU per channel access.
+    txop=$(param txop)
+    if [ -n "$txop" ]; then
+        echo "tx_queue_data2_burst=$txop" >> /tmp/hostapd.conf
+        grep tx_queue_data2_burst /tmp/hostapd.conf
+    fi
 
-# Makes rtl8xxxu log the EDCA parameters it writes to the chip.
-mount -t debugfs debugfs /sys/kernel/debug
-echo 'func rtl8xxxu_conf_tx +p' > /sys/kernel/debug/dynamic_debug/control \
-    2>/dev/null
+    # Makes rtl8xxxu log the EDCA parameters it writes to the chip.
+    echo 'func rtl8xxxu_conf_tx +p' > /sys/kernel/debug/dynamic_debug/control \
+        2>/dev/null
 
-hostapd /tmp/hostapd.conf > /tmp/hostapd.log 2>&1 &
-tail -f /tmp/hostapd.log &
+    hostapd /tmp/hostapd.conf > /tmp/hostapd.log 2>&1 &
+    tail -f /tmp/hostapd.log &
 
-i=0
-until grep -q AP-ENABLED /tmp/hostapd.log; do
-    i=$((i + 1))
-    [ "$i" -gt 30 ] && fail "hostapd did not start"
-    sleep 1
-done
-dmesg | grep conf_tx
-
-# No router and no DNS server, so the Mac keeps its default route.
-# The VM starts without leases. Clients often rejoin with the address from
-# an earlier run. Only an authoritative server answers such a request.
-dnsmasq --interface=wlan0 --bind-interfaces --port=0 --dhcp-authoritative \
-    --dhcp-range=192.168.50.100,192.168.50.150,1h \
-    --dhcp-option=option:router --log-dhcp --log-facility=- \
-    || fail "dnsmasq did not start"
-
-iperf3 -s -D || fail "iperf3 did not start"
-
-# Writes the station statistics to the virtio console once per second.
-# run-vm.sh logs that console to out/stations.log and passes its name with
-# wifitest.stations.
-stations=$(sed -n 's/.*wifitest\.stations=\([a-z0-9]*\).*/\1/p' /proc/cmdline)
-stations=/dev/${stations:-hvc0}
-if [ -e "$stations" ]; then
-    while :; do
-        echo "time: $(date +%T)"
-        iw dev wlan0 station dump
+    i=0
+    until grep -q AP-ENABLED /tmp/hostapd.log; do
+        i=$((i + 1))
+        [ "$i" -gt 30 ] && fail "hostapd did not start"
         sleep 1
-    done > "$stations" 2>&1 &
+    done
+    dmesg | grep conf_tx
+
+    # No router and no DNS server, so the Mac keeps its default route.
+    # The VM starts without leases. Clients often rejoin with the address
+    # from an earlier run. Only an authoritative server answers such a
+    # request.
+    dnsmasq --interface=wlan0 --bind-interfaces --port=0 --dhcp-authoritative \
+        --dhcp-range=192.168.50.100,192.168.50.150,1h \
+        --dhcp-option=option:router --log-dhcp --log-facility=- \
+        || fail "dnsmasq did not start"
+}
+
+# The AP has no security, so iw connects without wpa_supplicant. The
+# static address is outside the DHCP range of the AP.
+start_client() {
+    ip link set wlan0 up
+    ssid=$(hostapd_conf ssid)
+    i=0
+    until iw dev wlan0 link | grep -q '^Connected'; do
+        i=$((i + 1))
+        [ "$i" -gt 30 ] && fail "cannot join $ssid"
+        timeout 10 iw dev wlan0 connect -w "$ssid"
+        sleep 1
+    done
+    iw dev wlan0 link
+    ip addr add 192.168.50.2/24 dev wlan0
+
+    i=0
+    until ping -c 1 -W 1 192.168.50.1 > /dev/null; do
+        i=$((i + 1))
+        [ "$i" -gt 30 ] && fail "AP does not answer ping"
+        sleep 1
+    done
+}
+
+# Captures on the AP's channel with control frames, such as ACKs and
+# block ACKs. The capture goes to a virtio serial port, which run-vm.sh
+# writes to capture.pcap. -U writes each frame right away, so the file is
+# complete up to the last frame when QEMU stops.
+start_sniffer() {
+    channel=$(hostapd_conf channel)
+    iw dev wlan0 set type monitor || fail "cannot set monitor mode"
+    iw dev wlan0 set monitor control otherbss
+    ip link set wlan0 up
+    iw dev wlan0 set channel "$channel" HT20 || fail "cannot set channel"
+    iw dev wlan0 info
+
+    port=
+    for p in /sys/class/virtio-ports/*; do
+        if [ "$(cat "$p/name")" = wifitest.capture ]; then
+            port=/dev/${p##*/}
+        fi
+    done
+    [ -n "$port" ] || fail "no capture port"
+
+    snaplen=$(param snaplen)
+    # Debian's tcpdump drops root privileges to a user that does not exist
+    # in this rootfs. -Z root keeps them.
+    tcpdump -i wlan0 -U -Z root -s "${snaplen:-256}" -w "$port" \
+        2> /tmp/tcpdump.log &
+    i=0
+    until grep -q 'listening on' /tmp/tcpdump.log; do
+        i=$((i + 1))
+        [ "$i" -gt 10 ] && fail "tcpdump did not start: $(cat /tmp/tcpdump.log)"
+        sleep 1
+    done
+    cat /tmp/tcpdump.log
+}
+
+case $role in
+ap)
+    start_ap
+    ;;
+client)
+    start_client
+    ;;
+sniffer)
+    start_sniffer
+    ;;
+*)
+    fail "unknown role $role"
+    ;;
+esac
+
+if [ "$role" != sniffer ]; then
+    iperf3 -s -D || fail "iperf3 did not start"
+
+    # Writes the station statistics to the virtio console once per second.
+    # run-vm.sh logs that console to stations.log and passes its name with
+    # wifitest.stations.
+    stations=$(param stations)
+    stations=/dev/${stations:-hvc0}
+    if [ -e "$stations" ]; then
+        while :; do
+            echo "time: $(date +%T)"
+            iw dev wlan0 station dump
+            sleep 1
+        done > "$stations" 2>&1 &
+    fi
 fi
 
 echo "WIFITEST READY"

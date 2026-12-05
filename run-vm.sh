@@ -1,65 +1,131 @@
 #!/bin/sh
-# Boots the kernel in QEMU and passes the wifi adapter through to the VM.
+# Boots the kernel in QEMU and passes a wifi adapter through to the VM.
 # ARCH selects the architecture, see arch.sh. The kernel and the initramfs
 # are in out/ARCH/. The initrd is the initramfs with the driver archive
-# appended. The kernel unpacks both archives. DRIVER and COMMIT select the
-# driver archive, see driver.sh.
+# appended. The kernel unpacks both archives.
+#
+# ROLE selects what the VM does:
+#
+# - ap (default), runs the AP with DHCP and an iperf3 server
+# - client, joins the AP with the address 192.168.50.2
+# - sniffer, captures the frames on the AP's channel
+#
+# All roles use the same kernel and initramfs. The AP uses the driver
+# under test, selected by DRIVER and COMMIT, see driver.sh. The client and
+# the sniffer use CLIENT_DRIVER and SNIFFER_DRIVER, ath9k_htc by default.
+# If the client and the sniffer use the same driver, the client takes the
+# first matching adapter and the sniffer the last one.
 #
 # With HT=0, the AP runs without 802.11n, so clients connect as 802.11g
 # stations. TXOP sets the TXOP limit of the AP's best effort queue in
 # milliseconds, e.g. TXOP=3.0.
 #
-# Without options, the console is on the terminal and also logged to
-# out/console.log. Press Ctrl-A X to quit.
+# The logs of each VM are in out/ROLE/. Without options, the console is on
+# the terminal and also logged to console.log. Press Ctrl-A X to quit.
 #
 # With --background, QEMU runs in the background and writes the console
-# only to out/console.log. Its PID is in out/qemu.pid.
+# only to console.log. The console is also on the socket console.sock,
+# and QEMU's PID is in qemu.pid. To use the console, run:
 #
-# The VM writes the station statistics to out/stations.log. Use
-# monitor-rate.sh to follow them.
+#     nc -U out/ROLE/console.sock
+#
+# The AP and the client write their station statistics to stations.log.
+# Use monitor-rate.sh to follow them. The sniffer writes the frames to
+# capture.pcap. SNAPLEN sets the bytes captured per frame, 256 by default.
 
 set -eu
 
 cd "$(dirname "$0")"
 
 LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
+ROLE=${ROLE:-ap}
+
+# The client and the sniffer always use the driver of the working tree.
+pick=
+case $ROLE in
+ap)
+    ;;
+client)
+    DRIVER=${CLIENT_DRIVER:-ath9k_htc}
+    COMMIT=
+    pick=--first
+    ;;
+sniffer)
+    DRIVER=${SNIFFER_DRIVER:-ath9k_htc}
+    COMMIT=
+    pick=--last
+    ;;
+*)
+    echo "Unknown role $ROLE. Use ap, client or sniffer." >&2
+    exit 1
+    ;;
+esac
 . ./driver.sh
 
-# Set USB_VENDOR and USB_PRODUCT to skip the detection.
+# Set USB_VENDOR and USB_PRODUCT to skip the detection. USB_PORT is
+# optional then.
 if [ -z "${USB_VENDOR:-}" ] || [ -z "${USB_PRODUCT:-}" ]; then
-    ids=$(./detect-adapter.py "$LINUX_SRC/$DRIVER_IDS")
-    USB_VENDOR=${ids% *}
-    USB_PRODUCT=${ids#* }
+    ids=$(./detect-adapter.py $pick "$LINUX_SRC/$DRIVER_IDS")
+    read -r USB_VENDOR USB_PRODUCT USB_BUS USB_PORT <<EOF
+$ids
+EOF
+fi
+./configure-adapter.py "$USB_VENDOR" "$USB_PRODUCT" ${USB_PORT:+"$USB_PORT"}
+usb=vendorid=$USB_VENDOR,productid=$USB_PRODUCT
+# libusb numbers the first bus 0 on macOS. QEMU takes 0 as any bus.
+if [ "${USB_BUS:-0}" != 0 ]; then
+    usb=$usb,hostbus=$USB_BUS
+fi
+if [ -n "${USB_PORT:-}" ]; then
+    usb=$usb,hostport=$USB_PORT
 fi
 
 HT=${HT:-1}
 TXOP=${TXOP:-}
+SNAPLEN=${SNAPLEN:-}
 
-rm -f out/console.log out/qemu.log out/qemu.pid out/stations.log
-cat "$OUT/initramfs.cpio.gz" "$DRIVER_ARCHIVE" > "$OUT/initrd.cpio.gz"
+LOG=out/$ROLE
+mkdir -p "$LOG"
+rm -f "$LOG"/console.log "$LOG"/qemu.log "$LOG"/qemu.pid \
+    "$LOG"/stations.log "$LOG"/capture.pcap
+cat "$OUT/initramfs.cpio.gz" "$DRIVER_ARCHIVE" > "$LOG/initrd.cpio.gz"
+
+cmdline="console=$CONSOLE rdinit=/init wifitest.role=$ROLE"
+cmdline="$cmdline wifitest.stations=$STATIONS_CONSOLE wifitest.ht=$HT"
+cmdline="$cmdline${TXOP:+ wifitest.txop=$TXOP}"
+cmdline="$cmdline${SNAPLEN:+ wifitest.snaplen=$SNAPLEN}"
+
+# The sniffer writes the capture to a raw virtio serial port. A console
+# would change the bytes.
+capture=
+if [ "$ROLE" = sniffer ]; then
+    capture="-chardev file,id=capture,path=$LOG/capture.pcap
+        -device virtserialport,chardev=capture,name=wifitest.capture"
+fi
 
 qemu() {
     "$QEMU_SYSTEM" \
         $QEMU_MACHINE -smp 2 -m 1G \
         -kernel "$KERNEL_IMAGE" \
-        -initrd "$OUT/initrd.cpio.gz" \
-        -append "console=$CONSOLE rdinit=/init wifitest.stations=$STATIONS_CONSOLE wifitest.ht=$HT${TXOP:+ wifitest.txop=$TXOP}" \
+        -initrd "$LOG/initrd.cpio.gz" \
+        -append "$cmdline" \
         -nic none \
         -device qemu-xhci,id=xhci \
-        -device usb-host,bus=xhci.0,vendorid="$USB_VENDOR",productid="$USB_PRODUCT" \
+        -device usb-host,bus=xhci.0,"$usb" \
         -device "$VIRTIO_SERIAL" \
-        -chardev file,id=stations,path=out/stations.log \
+        -chardev file,id=stations,path="$LOG/stations.log" \
         -device virtconsole,chardev=stations \
+        $capture \
         -display none "$@"
 }
 
 # QEMU's -daemonize crashes on macOS, so the script puts QEMU in the
-# background itself. QEMU messages go to out/qemu.log.
+# background itself. QEMU messages go to qemu.log.
 if [ "${1:-}" = --background ]; then
-    qemu -chardev file,id=con,path=out/console.log -serial chardev:con \
-        -monitor none -pidfile out/qemu.pid \
-        </dev/null >out/qemu.log 2>&1 &
+    qemu -chardev socket,id=con,path="$LOG/console.sock",server=on,wait=off,logfile="$LOG/console.log" \
+        -serial chardev:con -monitor none -pidfile "$LOG/qemu.pid" \
+        </dev/null >"$LOG/qemu.log" 2>&1 &
 else
-    qemu -chardev stdio,id=con,mux=on,signal=off,logfile=out/console.log \
+    qemu -chardev stdio,id=con,mux=on,signal=off,logfile="$LOG/console.log" \
         -serial chardev:con -mon chardev=con
 fi

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Unloads the driver modules and powers off the VM. run-test.sh runs it
+# on the console of each VM before it stops QEMU.
+#
+# Unloading lets the driver reset the adapter. ath9k_htc reboots the
+# firmware of the AR9271. Without it, the firmware keeps running, and the
+# next VM cannot start the adapter.
+
+modules=
+for m in $(cat /lib/modules/load); do
+    modules="${m%.ko} $modules"
+done
+for m in $modules; do
+    rmmod "$m"
+done
+poweroff -f

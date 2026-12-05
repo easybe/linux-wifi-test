@@ -6,7 +6,7 @@
 # what they would. init installs the busybox applets at boot.
 FROM alpine:3.22 AS firmware
 
-RUN apk add --no-cache linux-firmware-rtlwifi
+RUN apk add --no-cache linux-firmware-ath9k_htc linux-firmware-rtlwifi
 
 FROM debian:trixie AS rootfs
 
@@ -17,7 +17,7 @@ RUN apt-get update \
 
 RUN mmdebstrap --variant=extract --architectures=ppc64 \
         --keyring=/usr/share/keyrings/debian-ports-archive-keyring.gpg \
-        --include=busybox-static,dnsmasq-base,hostapd,iperf3,iproute2,iw,kmod,wireless-regdb \
+        --include=busybox-static,dnsmasq-base,hostapd,iperf3,iproute2,iw,kmod,tcpdump,wireless-regdb \
         unstable /rootfs \
         "deb http://deb.debian.org/debian-ports unstable main" \
         "deb http://deb.debian.org/debian-ports unreleased main"
@@ -41,9 +41,10 @@ RUN cd /rootfs \
         var/lib/apt/lists
 
 COPY --from=firmware /lib/firmware/rtlwifi /rootfs/usr/lib/firmware/rtlwifi
-COPY init /rootfs/init
+COPY --from=firmware /lib/firmware/ath9k_htc /rootfs/usr/lib/firmware/ath9k_htc
+COPY init stop /rootfs/
 COPY hostapd.conf /rootfs/etc/hostapd/hostapd.conf
-RUN chmod 755 /rootfs/init
+RUN chmod 755 /rootfs/init /rootfs/stop
 
 FROM debian:trixie AS pack
 
