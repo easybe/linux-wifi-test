@@ -15,6 +15,12 @@ docker exec -i -e KERNEL_ARCH="$KERNEL_ARCH" \
     -e DEFCONFIG="$KERNEL_DEFCONFIG" -e TARGET="$KERNEL_TARGET" \
     -e FILE="$KERNEL_FILE" -e IMAGE="/work/$KERNEL_IMAGE" \
     rtl8xxxu-build sh -eu <<'SCRIPT'
+if [ ! -f /src/linux/Makefile ]; then
+    echo "No Linux source in /src/linux. Recreate the container with" \
+        "LINUX_SRC set, see setup.sh." >&2
+    exit 1
+fi
+
 # Every make call uses the same CC. A different CC would change the config.
 mk() {
     make -C /src/linux O="$BUILD_DIR" ARCH="$KERNEL_ARCH" \

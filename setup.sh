@@ -15,6 +15,12 @@ IMAGE=rtl8xxxu-build
 CONTAINER=rtl8xxxu-build
 LINUX_SRC=${LINUX_SRC:-/Volumes/src/linux}
 
+# Docker creates a missing bind mount source as an empty directory.
+if [ ! -f "$LINUX_SRC/Makefile" ]; then
+    echo "No Linux source in $LINUX_SRC. Set LINUX_SRC." >&2
+    exit 1
+fi
+
 docker build -t "$IMAGE" docker
 
 docker volume create rtl8xxxu-build >/dev/null
