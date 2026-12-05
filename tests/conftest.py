@@ -16,6 +16,7 @@ The results of each transfer are in out/:
 NAME is upload (client to AP) or download (AP to client).
 """
 
+import argparse
 import os
 import re
 import signal
@@ -41,9 +42,10 @@ def pytest_addoption(parser):
     group.addoption("--dut", choices=["ap", "client"], default="ap",
                     help="role of the driver under test, ap (default) or "
                     "client, which needs a client VM")
-    group.addoption("--sniffer", action="store_true",
+    group.addoption("--sniffer", action=argparse.BooleanOptionalAction,
+                    default=True,
                     help="start a sniffer VM, which writes "
-                    "out/sniffer/capture.pcap")
+                    "out/sniffer/capture.pcap, on by default")
     group.addoption("--duration", type=int, default=30,
                     help="seconds per iperf3 run, 30 by default")
     group.addoption("--wifi-if", default="en0",

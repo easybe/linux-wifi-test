@@ -77,14 +77,12 @@ The logs of each VM are in `out/ROLE/`, e.g. the AP's console in
 
 The client VM's station statistics are in `out/rate-client-upload.txt`
 and `out/rate-client-download.txt`. `--client=mac` uses the Mac's wifi
-interface instead of a client VM. `--sniffer` also starts a sniffer VM, which
+interface instead of a client VM. The tests also start a sniffer VM, which
 writes the frames to `out/sniffer/capture.pcap`. `SNAPLEN` sets the bytes
-captured per frame, 256 by default. Open the capture with Wireshark. To run
-all three VMs:
+captured per frame, 256 by default. Open the capture with Wireshark.
+`--no-sniffer` runs the tests without the sniffer VM.
 
-    uv run pytest --sniffer
-
-With the sniffer, the signal of the AP and the client at the sniffer is in
+The signal of the AP and the client at the sniffer is in
 `out/signal-upload.txt` and
 `out/signal-download.txt`. To show the signal of the whole capture, run:
 
@@ -93,7 +91,7 @@ With the sniffer, the signal of the AP and the client at the sniffer is in
 `--dut=client` makes the driver under test the client and runs the AP
 with ath9k_htc:
 
-    uv run pytest --dut=client --sniffer
+    uv run pytest --dut=client
 
 `--duration` sets the seconds per iperf3 run, 30 by default. See
 `uv run pytest --help` for all options.
