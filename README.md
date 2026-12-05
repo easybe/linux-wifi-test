@@ -62,7 +62,7 @@ Build the ath9k_htc modules once for the client and sniffer VMs:
 
 Run the tests:
 
-    uvx pytest
+    uv run pytest
 
 The tests start the VMs, join the AP and run iperf3 in both directions.
 They check the throughput and the signal that the driver under test
@@ -82,7 +82,7 @@ writes the frames to `out/sniffer/capture.pcap`. `SNAPLEN` sets the bytes
 captured per frame, 256 by default. Open the capture with Wireshark. To run
 all three VMs:
 
-    uvx pytest --client=vm --sniffer
+    uv run pytest --client=vm --sniffer
 
 With the sniffer, the signal of the AP and the client at the sniffer is in
 `out/signal-upload.txt` and
@@ -93,10 +93,10 @@ With the sniffer, the signal of the AP and the client at the sniffer is in
 `--dut=client` makes the driver under test the client and runs the AP
 with ath9k_htc:
 
-    uvx pytest --client=vm --dut=client --sniffer
+    uv run pytest --client=vm --dut=client --sniffer
 
 `--duration` sets the seconds per iperf3 run, 30 by default. See
-`uvx pytest --help` for all options.
+`uv run pytest --help` for all options.
 
 `PEER_DRIVER` and `SNIFFER_DRIVER` select the drivers of the peer and the
 sniffer VM, ath9k_htc by default.
@@ -105,20 +105,20 @@ sniffer VM, ath9k_htc by default.
 `rtl8192cu`. Set it for both the build and the test:
 
     DRIVER=rtl8192cu ./build-driver.sh
-    DRIVER=rtl8192cu uvx pytest
+    DRIVER=rtl8192cu uv run pytest
 
 To test the driver of another commit, build it and pass the commit with
 `COMMIT`:
 
     ./build-driver.sh 7cd8495c0f16
-    COMMIT=7cd8495c0f16 uvx pytest
+    COMMIT=7cd8495c0f16 uv run pytest
 
 `ARCH` selects the architecture of the VM, `arm64` (default) or `ppc64`.
 Set it for the build and the test:
 
     ARCH=ppc64 ./build-kernel.sh
     ARCH=ppc64 ./build-rootfs.sh
-    ARCH=ppc64 uvx pytest
+    ARCH=ppc64 uv run pytest
 
 The ppc64 VM tests the driver on a big-endian CPU. QEMU emulates it, so it
 is much slower than the arm64 VM. Its rootfs is Debian from the ports

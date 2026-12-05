@@ -1,0 +1,16 @@
+[project]
+name = "linux-wifi-test"
+version = "0.1.0"
+description = "Tests Linux Wi-Fi drivers in QEMU VMs with USB passthrough"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
