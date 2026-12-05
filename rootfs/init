@@ -63,40 +63,8 @@ iw dev wlan0 info
 # Channels 12 and 13 need a country that allows them.
 iw reg set "$(hostapd_conf country_code)"
 
-# Prints the vendor and the product of USB ID $1:$2 from the USB ID
-# database. The strings of the device often name the chip vendor instead
-# of the vendor of the adapter.
-usb_name() {
-    for ids in /usr/share/hwdata/usb.ids /usr/share/misc/usb.ids; do
-        [ -r "$ids" ] || continue
-        awk -v v="$1" -v p="$2" '
-            /^[^\t#]/ { found = $1 == v; if (found) vendor = substr($0, 7) }
-            found && $1 == p && /^\t[^\t]/ {
-                print vendor " " substr($0, 8)
-                exit
-            }' "$ids"
-        return
-    done
-}
-
-# Prints the details of the adapter of wlan0 for the console log. The
-# device of wlan0 is the USB interface. Its parent is the USB device.
-adapter_info() {
-    intf=$(readlink -f /sys/class/net/wlan0/device)
-    usb=${intf%/*}
-    echo "Adapter details:"
-    echo "Kernel: $(uname -r)"
-    echo "Driver: $(basename "$(readlink "$intf/driver")")"
-    for f in manufacturer product serial idVendor idProduct bcdDevice \
-        version speed devpath; do
-        [ -r "$usb/$f" ] && echo "USB $f: $(cat "$usb/$f")"
-    done
-    echo "USB name: $(usb_name "$(cat "$usb/idVendor")" "$(cat "$usb/idProduct")")"
-    echo "MAC address: $(cat /sys/class/net/wlan0/address)"
-    iw phy "$(cat /sys/class/net/wlan0/phy80211/name)" info
-    echo "Adapter details end"
-}
-adapter_info
+# Prints the details of the adapter for the console log.
+/adapter-info
 
 start_ap() {
     ip link set wlan0 up

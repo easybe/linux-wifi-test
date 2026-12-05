@@ -7,9 +7,14 @@ the peer.
 import re
 
 import pytest
-from conftest import CLIENT, check_signal, check_throughput
+from conftest import CLIENT, check_adapter, check_signal, check_throughput
 
 pytestmark = pytest.mark.parametrize("testbed", ["ap"], indirect=True)
+
+
+def test_adapter(testbed):
+    """Print the adapter of the driver under test."""
+    check_adapter(testbed)
 
 
 @pytest.mark.parametrize("name", ["upload", "download"])

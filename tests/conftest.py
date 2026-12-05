@@ -499,6 +499,24 @@ def check_throughput(transfer):
     assert mbits > 0
 
 
+def check_adapter(testbed):
+    """Print the adapter of the driver under test and check its driver.
+
+    The name comes from the USB ID database in the VM, see
+    rootfs/adapter-info. Adapters often report only the chip vendor in
+    their USB strings.
+    """
+    output = testbed.run_check(testbed.dut, "/adapter-info")
+    details = output.replace("\r", "").split("\nWiphy")[0]
+    info = dict(line.split(": ", 1) for line in details.splitlines()
+                if ": " in line)
+    name = info.get("USB name") or (f"{info.get('USB manufacturer', '')} "
+                                    f"{info.get('USB product', '')}")
+    print(f"Adapter: {name.strip()}, USB ID {info.get('USB idVendor')}:"
+          f"{info.get('USB idProduct')}, revision {info.get('USB bcdDevice')}")
+    assert info.get("Driver") == os.environ.get("DRIVER", "rtl8xxxu"), output
+
+
 def check_signal(transfer, role):
     """Check that the driver under test reports a signal for each station.
 

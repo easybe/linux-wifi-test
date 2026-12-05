@@ -14,6 +14,7 @@ from conftest import (
     CLIENT,
     SERVER,
     SSID,
+    check_adapter,
     check_signal,
     check_throughput,
     receiver_mbits,
@@ -207,6 +208,11 @@ def iperf3_mbits(testbed, reverse):
     mbits = receiver_mbits(output)
     assert mbits is not None, f"no iperf3 result:\n{output}"
     return mbits
+
+
+def test_adapter(testbed):
+    """Print the adapter of the driver under test."""
+    check_adapter(testbed)
 
 
 @pytest.mark.parametrize("name", ["upload", "download"])

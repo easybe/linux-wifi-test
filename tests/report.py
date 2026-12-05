@@ -101,7 +101,7 @@ def details(result):
     """Return the lines a test printed, or the error, for the results."""
     if result.outcome == "passed":
         lines = [line for line in result.output.splitlines()
-                 if line.startswith(("Ping:", "Throughput"))]
+                 if line.startswith(("Adapter:", "Ping:", "Throughput"))]
         return "<br>".join(cell(line) for line in lines)
     return cell(result.message)
 
