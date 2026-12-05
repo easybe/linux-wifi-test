@@ -24,7 +24,7 @@ and change the names. To list the USB devices, run:
 
 Build:
 
-    ./setup.sh
+    ./init.sh
     ./build-kernel.sh
     ./build-rootfs.sh
     ./build-driver.sh

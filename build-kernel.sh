@@ -2,7 +2,7 @@
 # Builds the kernel in the build container and copies it to out/ARCH/.
 # Also builds the driver modules with build-driver.sh.
 # ARCH selects the architecture, see arch.sh.
-# Run setup.sh first.
+# Run init.sh first.
 
 set -eu
 
@@ -17,7 +17,7 @@ docker exec -i -e KERNEL_ARCH="$KERNEL_ARCH" \
     rtl8xxxu-build sh -eu <<'SCRIPT'
 if [ ! -f /src/linux/Makefile ]; then
     echo "No Linux source in /src/linux. Recreate the container with" \
-        "LINUX_SRC set, see setup.sh." >&2
+        "LINUX_SRC set, see init.sh." >&2
     exit 1
 fi
 
